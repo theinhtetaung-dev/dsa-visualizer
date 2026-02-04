@@ -1,3 +1,5 @@
+/* ===== BASE (UNCHANGED LOOK) ===== */
+
 .ds-container {
   padding: 20px;
   color: white;
@@ -5,8 +7,7 @@
 }
 
 .back-button {
-  background-color: #38b2ac;
-  color: white;
+  background: #38b2ac;
   border: none;
   padding: 6px 10px;
   border-radius: 6px;
@@ -24,68 +25,58 @@
   flex-wrap: wrap;
   gap: 10px;
   justify-content: center;
-  margin-bottom: 10px;
 }
 
 .btn {
   padding: 6px 12px;
-  border: none;
   border-radius: 6px;
+  border: none;
   cursor: pointer;
   font-weight: 700;
 }
 
 .btn.insert {
-  background-color: #667eea;
+  background: #667eea;
   color: white;
 }
 
 .btn.danger {
-  background-color: #e53e3e;
+  background: #e53e3e;
   color: white;
 }
 
 .btn.active {
-  box-shadow: 0 0 0 3px #ffd700;
+  box-shadow: 0 0 0 3px gold;
 }
 
 .input-container {
   display: flex;
   gap: 10px;
-  margin-bottom: 15px;
   justify-content: center;
+  margin: 15px 0;
 }
 
 .input-field {
   padding: 6px;
-  font-size: 1rem;
   border-radius: 6px;
   border: 2px solid #333;
   width: 100px;
 }
 
 .execute-btn {
-  background-color: #38b2ac;
+  background: #38b2ac;
   color: white;
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
-  font-weight: 700;
-  padding: 6px 12px;
 }
 
 .linked-list-container {
-  position: relative;
-  height: 140px;
+  margin-left: 70px;
   margin-top: 40px;
+  position: relative;
 }
 
 .head-label {
-  position: absolute;
-  top: -25px;
-  left: 0;
-  font-weight: 700;
-  color: white;
+  margin-bottom: 15px;
+  font-weight: bold;
   font-size: 1.2rem;
 }
 
@@ -93,6 +84,8 @@
   position: relative;
   height: 120px;
 }
+
+/* ===== NODE ===== */
 
 .node-wrapper-fixed {
   position: absolute;
@@ -102,86 +95,97 @@
 }
 
 .list-node {
-  display: flex;
-  flex-direction: column;
-  border: 3px solid #333;
-  border-radius: 8px;
-  background: white;
   width: 180px;
   height: 80px;
-  justify-content: center;
+  background: white;
+  border: 3px solid #333;
+  border-radius: 8px;
+  display: flex;
   align-items: center;
-  transition: all 0.5s ease;
+  justify-content: center;
+  transition: transform 0.5s ease, opacity 0.5s ease;
 }
 
 .node-data-address {
   display: flex;
   width: 100%;
-  justify-content: center;
-  align-items: center;
-}
-
-.node-data,
-.node-address {
-  flex: 1;
-  text-align: center;
-  font-weight: 700;
-  transition: all 0.5s ease;
 }
 
 .node-data {
+  flex: 1;
+  text-align: center;
   color: #667eea;
-  font-size: 1.2rem;
+  font-weight: bold;
 }
 
 .node-address {
+  flex: 1;
+  text-align: center;
   color: #f6ad55;
-  font-size: 1rem;
+  font-size: 0.9rem;
 }
 
 .divider-vertical-full {
   width: 2px;
-  height: 100%;
   background: #333;
 }
 
-.dll-arrows-container {
+/* ===== ARROWS (FIXED & VISIBLE) ===== */
+
+.sll-arrow-between {
   position: absolute;
+  right: -40px;
   top: 50%;
-  left: 100%;
   transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  z-index: 10;
+  background: transparent;   /* ✅ transparent */
+  padding: 2px;
+  z-index: 20;
 }
 
-/* Tail → Head arrow */
-.tail-to-head-arrow {
+
+
+
+.sll-arrow-between svg {
+  color: white;
+}
+
+/* LAST NODE → HEAD */
+.sll-arrow-back {
   position: absolute;
-  top: 30px;
+  right: -120px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   gap: 6px;
+  background: transparent;   /* ✅ transparent */
+  padding: 2px;
+  z-index: 20;
+}
+.sll-arrow-back svg {
+  color: white;
 }
 
-/* ONLY added text behind the arrow */
 .head-address-text {
-  font-size: 0.85rem;
-  font-weight: 700;
   color: #ffd700;
+  font-size: 0.85rem;
+  font-weight: bold;
   white-space: nowrap;
-  pointer-events: none;
 }
 
-/* All existing styles remain the same */
+/* ===== INSERT / DELETE ANIMATION (UNCHANGED) ===== */
 
-.tail-to-head-text {
-  position: absolute;
-  top: 30px; /* same height as arrows */
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #ffd700;
-  white-space: nowrap;
+.node-animate .list-node {
+  animation: popInOut 0.5s ease;
+}
+
+@keyframes popInOut {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }

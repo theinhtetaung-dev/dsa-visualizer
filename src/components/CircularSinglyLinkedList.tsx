@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import './CircularDoublyLinkedList.css'; // reuse SAME css
+import './CircularSinglyLinkedList.css';
 
 interface CircularSinglyLinkedListProps {
   onBack: () => void;
@@ -20,11 +20,12 @@ export default function CircularSinglyLinkedList({ onBack }: CircularSinglyLinke
   const [list, setList] = useState<Node[]>([]);
   const [value, setValue] = useState('');
   const [activeAction, setActiveAction] = useState<string | null>(null);
+  const [animatingNodes, setAnimatingNodes] = useState<number[]>([]);
 
   const updateLinks = (nodes: Node[]) =>
     nodes.map((n, i) => ({
       ...n,
-      next: nodes.length > 0 ? nodes[(i + 1) % nodes.length].address : null,
+      next: nodes.length ? nodes[(i + 1) % nodes.length].address : null,
     }));
 
   const insertNodeAt = (data: number, index: number) => {
@@ -38,13 +39,21 @@ export default function CircularSinglyLinkedList({ onBack }: CircularSinglyLinke
 
     const updated = [...list];
     updated.splice(index, 0, newNode);
+
+    setAnimatingNodes([newNode.id]);
     setList(updateLinks(updated));
   };
 
   const deleteNodeAt = (index: number) => {
-    const updated = [...list];
-    updated.splice(index, 1);
-    setList(updateLinks(updated));
+    const nodeId = list[index].id;
+    setAnimatingNodes([nodeId]);
+
+    setTimeout(() => {
+      const updated = [...list];
+      updated.splice(index, 1);
+      setList(updateLinks(updated));
+      setAnimatingNodes([]);
+    }, 400);
   };
 
   const handleActionClick = (action: string) => {
@@ -90,10 +99,11 @@ export default function CircularSinglyLinkedList({ onBack }: CircularSinglyLinke
       <h1 className="ds-title">Circular Singly Linked List</h1>
 
       <div className="controls">
-        {['Insert Begin','Insert End','Delete Begin','Delete End','Delete by Value'].map(btn => (
+        {['Insert Begin', 'Insert End', 'Delete Begin', 'Delete End', 'Delete by Value'].map(btn => (
           <button
             key={btn}
-            className={`btn ${btn.includes('Insert') ? 'insert' : 'danger'} ${activeAction === btn ? 'active' : ''}`}
+            className={`btn ${btn.includes('Insert') ? 'insert' : 'danger'} ${activeAction === btn ? 'active' : ''
+              }`}
             onClick={() => handleActionClick(btn)}
           >
             {btn}
@@ -101,7 +111,7 @@ export default function CircularSinglyLinkedList({ onBack }: CircularSinglyLinke
         ))}
       </div>
 
-      {activeAction && ['Insert Begin','Insert End','Delete by Value'].includes(activeAction) && (
+      {activeAction && ['Insert Begin', 'Insert End', 'Delete by Value'].includes(activeAction) && (
         <div className="input-container">
           <input
             className="input-field"
@@ -109,49 +119,45 @@ export default function CircularSinglyLinkedList({ onBack }: CircularSinglyLinke
             onChange={e => setValue(e.target.value)}
             placeholder="Value"
           />
-          <button className="btn execute-btn" onClick={executeAction}>
-            Execute
-          </button>
+          <button className="btn execute-btn" onClick={executeAction}>Execute</button>
         </div>
       )}
 
-      {/* LINKED LIST DISPLAY */}
       <div className="linked-list-container">
-        {list.length > 0 && <div className="head-label">HEAD →</div>}
+        {list.length > 0 && <div className="head-label">Head →</div>}
 
         <div className="list-nodes-fixed">
           {list.map((node, i) => (
             <div
               key={node.id}
-              className="node-wrapper-fixed"
-              style={{ left: `${i * 200}px` }}
+              className={`node-wrapper-fixed ${animatingNodes.includes(node.id) ? 'node-animate' : ''
+                }`}
+              style={{ left: `${i * 220}px` }}
             >
               <div className="list-node">
                 <div className="node-data-address">
                   <div className="node-data">{node.data}</div>
                   <div className="divider-vertical-full"></div>
-                  <div className="node-address">{node.next ?? 'NULL'}</div>
+                  <div className="node-address">{node.next}</div>
                 </div>
               </div>
 
-              {/* EXISTING arrows remain unchanged */}
-              {list.length > 1 && (
-                <div className="dll-arrows-container">
-                  <ArrowRight size={28} color="white" />
+              {/* → ARROW BETWEEN NODES */}
+              {list.length > 1 && i !== list.length - 1 && (
+                <div className="sll-arrow-between">
+                  <ArrowRight size={26} />
+                </div>
+              )}
+
+              {/* LAST NODE → HEAD ADDRESS */}
+              {list.length > 1 && i === list.length - 1 && (
+                <div className="sll-arrow-back">
+                  <ArrowRight size={26} />
+                  <span className="head-address-text">Head Address</span>
                 </div>
               )}
             </div>
           ))}
-
-          {/* ONLY add text behind the last node (NO arrow added) */}
-          {list.length > 0 && (
-            <div
-              className="tail-to-head-text"
-              style={{ left: `${(list.length - 1) * 200 + 180}px` }}
-            >
-              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Head address
-            </div>
-          )}
         </div>
       </div>
     </div>
