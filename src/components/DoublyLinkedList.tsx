@@ -1,154 +1,173 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowLeftRight } from 'lucide-react';
-import './DoublyLinkedList.css';
+import { ArrowRight, ArrowLeft } from 'lucide-react';
+import './CircularDoublyLinkedList.css';
 
-interface DoublyLinkedListProps {
+interface CircularDoublyLinkedListProps {
   onBack: () => void;
 }
 
-function DoublyLinkedList({ onBack }: DoublyLinkedListProps) {
-  const [list, setList] = useState<number[]>([]);
-  const [inputValue, setInputValue] = useState('');
-  const [deleteValue, setDeleteValue] = useState('');
-  const [message, setMessage] = useState('');
+interface Node {
+  id: number;
+  data: number;
+  address: number;
+  prev: number | null;
+  next: number | null;
+}
 
-  const handleInsertBeginning = () => {
-    if (inputValue.trim() === '') {
-      showMessage('Please enter a value', 'error');
-      return;
+let NODE_ID = 0;
+let ADDRESS = 1000;
+
+const generateAddress = () => {
+  ADDRESS += 1000;
+  return ADDRESS;
+};
+
+export default function CircularDoublyLinkedList({ onBack }: CircularDoublyLinkedListProps) {
+  const [list, setList] = useState<Node[]>([]);
+  const [value, setValue] = useState('');
+  const [activeAction, setActiveAction] = useState<string | null>(null);
+
+  /* ---------- INSERT ---------- */
+  const insertNodeAt = (data: number, index: number) => {
+    const newNode: Node = {
+      id: NODE_ID++,
+      data,
+      address: generateAddress(),
+      prev: null,
+      next: null,
+    };
+
+    const updated = [...list];
+
+    if (updated.length === 0) {
+      newNode.prev = newNode.address;
+      newNode.next = newNode.address;
+      updated.push(newNode);
+    } else {
+      const prevNode = updated[(index - 1 + updated.length) % updated.length];
+      const nextNode = updated[index % updated.length];
+
+      newNode.prev = prevNode.address;
+      newNode.next = nextNode.address;
+
+      prevNode.next = newNode.address;
+      nextNode.prev = newNode.address;
+
+      updated.splice(index, 0, newNode);
     }
 
-    const value = parseInt(inputValue);
-    if (isNaN(value)) {
-      showMessage('Please enter a valid number', 'error');
-      return;
-    }
-
-    setList([value, ...list]);
-    setInputValue('');
-    showMessage(`Inserted ${value} at the beginning`, 'success');
+    setList([...updated]);
   };
 
-  const handleInsertEnd = () => {
-    if (inputValue.trim() === '') {
-      showMessage('Please enter a value', 'error');
+  /* ---------- DELETE ---------- */
+  const deleteNodeAt = (index: number) => {
+    if (list.length === 1) {
+      setList([]);
       return;
     }
 
-    const value = parseInt(inputValue);
-    if (isNaN(value)) {
-      showMessage('Please enter a valid number', 'error');
-      return;
-    }
+    const updated = [...list];
+    const target = updated[index];
 
-    setList([...list, value]);
-    setInputValue('');
-    showMessage(`Inserted ${value} at the end`, 'success');
+    const prevNode = updated[(index - 1 + updated.length) % updated.length];
+    const nextNode = updated[(index + 1) % updated.length];
+
+    prevNode.next = nextNode.address;
+    nextNode.prev = prevNode.address;
+
+    updated.splice(index, 1);
+    setList([...updated]);
   };
 
-  const handleDelete = () => {
-    if (deleteValue.trim() === '') {
-      showMessage('Please enter a value to delete', 'error');
-      return;
+  const handleActionClick = (action: string) => {
+    setActiveAction(action);
+
+    if (action === 'Delete Begin' && list.length) {
+      deleteNodeAt(0);
+      setActiveAction(null);
     }
 
-    const value = parseInt(deleteValue);
-    if (isNaN(value)) {
-      showMessage('Please enter a valid number', 'error');
-      return;
+    if (action === 'Delete End' && list.length) {
+      deleteNodeAt(list.length - 1);
+      setActiveAction(null);
     }
-
-    const index = list.indexOf(value);
-    if (index === -1) {
-      showMessage(`Value ${value} not found in the list`, 'error');
-      return;
-    }
-
-    const newList = list.filter((_, i) => i !== index);
-    setList(newList);
-    setDeleteValue('');
-    showMessage(`Deleted ${value} from the list`, 'success');
   };
 
-  const showMessage = (msg: string, type: 'success' | 'error' | 'info') => {
-    setMessage(msg);
-    setTimeout(() => setMessage(''), 3000);
+  const executeAction = () => {
+    if (!activeAction || value.trim() === '') return;
+    const v = parseInt(value);
+    if (isNaN(v)) return;
+
+    if (activeAction === 'Insert Begin') insertNodeAt(v, 0);
+    if (activeAction === 'Insert End') insertNodeAt(v, list.length);
+    if (activeAction === 'Delete by Value') {
+      const i = list.findIndex(n => n.data === v);
+      if (i !== -1) deleteNodeAt(i);
+    }
+
+    setValue('');
+    setActiveAction(null);
   };
 
   return (
     <div className="ds-container">
-      <button className="back-button" onClick={onBack}>
-        <ArrowLeft size={20} />
-        Back
-      </button>
-
-      <h1 className="ds-title">Doubly Linked List</h1>
-      <p className="ds-definition">
-        A Doubly Linked List is a linear data structure where each node contains data
-        and two references: one to the next node and one to the previous node.
-      </p>
+      <button className="back-button" onClick={onBack}>Back</button>
+      <h1 className="ds-title">Circular Doubly Linked List</h1>
 
       <div className="controls">
-        <input
-          type="text"
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          placeholder="Enter value"
-          className="input-field"
-        />
-        <button onClick={handleInsertBeginning} className="btn btn-primary">Insert at Beginning</button>
-        <button onClick={handleInsertEnd} className="btn btn-primary">Insert at End</button>
+        {['Insert Begin','Insert End','Delete Begin','Delete End','Delete by Value'].map(btn => (
+          <button
+            key={btn}
+            className={`btn ${btn.includes('Insert') ? 'insert' : 'danger'} ${activeAction === btn ? 'active' : ''}`}
+            onClick={() => handleActionClick(btn)}
+          >
+            {btn}
+          </button>
+        ))}
       </div>
 
-      <div className="controls">
-        <input
-          type="text"
-          value={deleteValue}
-          onChange={(e) => setDeleteValue(e.target.value)}
-          placeholder="Value to delete"
-          className="input-field"
-        />
-        <button onClick={handleDelete} className="btn btn-secondary">Delete by Value</button>
-      </div>
-
-      {message && (
-        <div className={`message ${message.includes('not found') || message.includes('valid') || message.includes('enter') ? 'message-error' : 'message-success'}`}>
-          {message}
+      {activeAction && ['Insert Begin','Insert End','Delete by Value'].includes(activeAction) && (
+        <div className="input-container">
+          <input
+            className="input-field"
+            value={value}
+            onChange={e => setValue(e.target.value)}
+            placeholder="Value"
+          />
+          <button className="btn execute-btn" onClick={executeAction}>Execute</button>
         </div>
       )}
 
-      <div className="visualization">
-        <div className="doubly-list-container">
-          {list.length === 0 ? (
-            <div className="empty-state">List is Empty</div>
-          ) : (
-            <>
-              <div className="label-head">HEAD</div>
-              <div className="doubly-nodes">
-                <div className="null-indicator">NULL</div>
-                {list.map((value, index) => (
-                  <div key={index} className="doubly-node-wrapper">
-                    <div className="arrow-connector">
-                      <ArrowLeftRight size={30} color="white" />
-                    </div>
-                    <div className="doubly-node">
-                      <div className="node-prev">←</div>
-                      <div className="node-data">{value}</div>
-                      <div className="node-next">→</div>
-                    </div>
-                  </div>
-                ))}
-                <div className="arrow-connector">
-                  <ArrowLeftRight size={30} color="white" />
+      <div className="linked-list-container">
+        {list.length > 0 && <div className="head-label">HEAD →</div>}
+
+        <div className="list-nodes-fixed">
+          {list.map((node, i) => (
+            <div
+              key={node.id}
+              className="node-wrapper-fixed"
+              style={{ left: `${i * 220}px` }}
+            >
+              <div className="list-node">
+                <div className="node-data-address">
+                  <div className="node-address">{node.prev}</div>
+                  <div className="divider-vertical-full"></div>
+                  <div className="node-data">{node.data}</div>
+                  <div className="divider-vertical-full"></div>
+                  <div className="node-address">{node.next}</div>
                 </div>
-                <div className="null-indicator">NULL</div>
               </div>
-            </>
-          )}
+
+              {list.length > 1 && (
+                <div className="dll-arrows-container">
+                  <ArrowRight size={26} />
+                  <ArrowLeft size={26} />
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </div>
     </div>
   );
 }
-
-export default DoublyLinkedList;

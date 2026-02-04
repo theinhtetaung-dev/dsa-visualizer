@@ -1,13 +1,188 @@
-.circular-doubly-container {
+/* ===== EXISTING STYLES (UNCHANGED) ===== */
+
+.ds-container {
+  padding: 20px;
+  color: white;
+  font-family: sans-serif;
+}
+
+.back-button {
+  background: #38b2ac;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+.ds-title {
+  font-size: 2rem;
+  margin-bottom: 15px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.btn.insert {
+  background: #667eea;
+  color: white;
+}
+
+.btn.danger {
+  background: #e53e3e;
+  color: white;
+}
+
+.btn.active {
+  box-shadow: 0 0 0 3px gold;
+}
+
+.input-container {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 15px 0;
+}
+
+.input-field {
+  padding: 6px;
+  border-radius: 6px;
+  border: 2px solid #333;
+  width: 100px;
+}
+
+.execute-btn {
+  background: #38b2ac;
+  color: white;
+}
+
+.linked-list-container {
+  margin-left: 70px;
+  margin-top: 40px;
+  position: relative;
+}
+
+.head-label {
+  margin-bottom: 15px;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+.list-nodes-fixed {
+  position: relative;
+  height: 120px;
+}
+
+.node-wrapper-fixed {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  transition: left 0.6s ease;
+}
+
+.list-node {
+  width: 180px;
+  height: 80px;
+  background: white;
+  border: 3px solid #333;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+.node-data-address {
+  display: flex;
+  width: 100%;
+}
+
+.node-data {
+  flex: 1;
+  text-align: center;
+  color: #667eea;
+  font-weight: bold;
+}
+
+.node-address {
+  flex: 1;
+  text-align: center;
+  color: #f6ad55;
+  font-size: 0.9rem;
+}
+
+.divider-vertical-full {
+  width: 2px;
+  background: #333;
+}
+
+/* ===== ARROWS ===== */
+
+.dll-arrow-front {
+  position: absolute;
+  left: -70px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.arrow-text {
+  color: white;
+  font-weight: bold;
+}
+
+.dll-arrows-container {
+  position: absolute;
+  right: -40px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 2px;
 }
 
-@media (max-width: 768px) {
-  .circular-svg {
-    width: 300px;
-    height: 300px;
+.dll-arrow-back {
+  position: absolute;
+  right: -80px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* ===== INSERT / DELETE ANIMATION (ONLY ADDITION) ===== */
+
+.node-animate .list-node {
+  animation: popInOut 0.5s ease;
+}
+
+@keyframes popInOut {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
   }
 }
