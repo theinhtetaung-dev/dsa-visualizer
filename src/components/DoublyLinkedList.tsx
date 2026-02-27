@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
-import './CircularDoublyLinkedList.css';
+import './DoublyLinkedList.css';
 
-interface CircularDoublyLinkedListProps {
+interface DoublyLinkedListProps {
   onBack: () => void;
 }
 
@@ -22,7 +22,7 @@ const generateAddress = () => {
   return ADDRESS;
 };
 
-export default function CircularDoublyLinkedList({ onBack }: CircularDoublyLinkedListProps) {
+export default function DoublyLinkedList({ onBack }: DoublyLinkedListProps) {
   const [list, setList] = useState<Node[]>([]);
   const [value, setValue] = useState('');
   const [activeAction, setActiveAction] = useState<string | null>(null);
@@ -40,18 +40,19 @@ export default function CircularDoublyLinkedList({ onBack }: CircularDoublyLinke
     const updated = [...list];
 
     if (updated.length === 0) {
-      newNode.prev = newNode.address;
-      newNode.next = newNode.address;
       updated.push(newNode);
     } else {
-      const prevNode = updated[(index - 1 + updated.length) % updated.length];
-      const nextNode = updated[index % updated.length];
+      const prevNode = index > 0 ? updated[index - 1] : null;
+      const nextNode = index < updated.length ? updated[index] : null;
 
-      newNode.prev = prevNode.address;
-      newNode.next = nextNode.address;
-
-      prevNode.next = newNode.address;
-      nextNode.prev = newNode.address;
+      if (prevNode) {
+        newNode.prev = prevNode.address;
+        prevNode.next = newNode.address;
+      }
+      if (nextNode) {
+        newNode.next = nextNode.address;
+        nextNode.prev = newNode.address;
+      }
 
       updated.splice(index, 0, newNode);
     }
@@ -67,13 +68,15 @@ export default function CircularDoublyLinkedList({ onBack }: CircularDoublyLinke
     }
 
     const updated = [...list];
-    const target = updated[index];
+    const prevNode = index > 0 ? updated[index - 1] : null;
+    const nextNode = index < updated.length - 1 ? updated[index + 1] : null;
 
-    const prevNode = updated[(index - 1 + updated.length) % updated.length];
-    const nextNode = updated[(index + 1) % updated.length];
-
-    prevNode.next = nextNode.address;
-    nextNode.prev = prevNode.address;
+    if (prevNode) {
+      prevNode.next = nextNode ? nextNode.address : null;
+    }
+    if (nextNode) {
+      nextNode.prev = prevNode ? prevNode.address : null;
+    }
 
     updated.splice(index, 1);
     setList([...updated]);
@@ -112,7 +115,7 @@ export default function CircularDoublyLinkedList({ onBack }: CircularDoublyLinke
   return (
     <div className="ds-container">
       <button className="back-button" onClick={onBack}>Back</button>
-      <h1 className="ds-title">Circular Doubly Linked List</h1>
+      <h1 className="ds-title">Doubly Linked List</h1>
 
       <div className="controls">
         {['Insert Begin','Insert End','Delete Begin','Delete End','Delete by Value'].map(btn => (
@@ -150,15 +153,15 @@ export default function CircularDoublyLinkedList({ onBack }: CircularDoublyLinke
             >
               <div className="list-node">
                 <div className="node-data-address">
-                  <div className="node-address">{node.prev}</div>
+                  <div className="node-address">{node.prev !== null ? node.prev : 'NULL'}</div>
                   <div className="divider-vertical-full"></div>
                   <div className="node-data">{node.data}</div>
                   <div className="divider-vertical-full"></div>
-                  <div className="node-address">{node.next}</div>
+                  <div className="node-address">{node.next !== null ? node.next : 'NULL'}</div>
                 </div>
               </div>
 
-              {list.length > 1 && (
+              {i < list.length - 1 && (
                 <div className="dll-arrows-container">
                   <ArrowRight size={26} />
                   <ArrowLeft size={26} />
