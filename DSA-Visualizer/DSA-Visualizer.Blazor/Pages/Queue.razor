@@ -1,0 +1,146 @@
+@page "/queue"
+@using System.Linq
+
+<div class="p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-300">
+
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">Queue Visualizer</h1>
+    <p class="text-slate-500 dark:text-slate-400 mb-8 max-w-2xl">
+        A Queue is a linear data structure that follows the FIFO (First In First Out) principle.
+        The first element added is the first one to be removed.
+    </p>
+
+    <div class="flex flex-wrap items-center gap-4 mb-10">
+        @if (showInput)
+        {
+            <div class="relative group">
+                <input type="number"
+                       class="w-40 px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:text-white"
+                       @bind="inputValue"
+                       @bind:event="oninput"
+                       @onkeypress="HandleKeyPress"
+                       placeholder="Value" />
+            </div>
+        }
+        <button @onclick="HandleEnqueue" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-500/30">Enqueue</button>
+        <button @onclick="HandleDequeue" class="px-6 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-rose-500/30">Dequeue</button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="inline-flex items-center px-4 py-2 mb-8 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg border border-indigo-100 dark:border-indigo-800 animate-in fade-in slide-in-from-top-1">
+            <i class="bi bi-info-circle mr-2"></i>
+            @message
+        </div>
+    }
+
+    <div class="flex justify-center py-10 overflow-x-auto">
+        <div class="flex items-center p-8 bg-slate-50 dark:bg-slate-950/50 rounded-3xl border-y-4 border-slate-200 dark:border-slate-800 min-w-[300px] min-h-[160px] space-x-4">
+            @if (queue.Count == 0 && dequeueElement == null)
+            {
+                <div class="flex-1 text-center text-slate-400 dark:text-slate-600 font-medium italic">Queue is Empty</div>
+            }
+            else
+            {
+                @if (dequeueElement != null)
+                {
+                    <div class="w-20 h-20 flex-shrink-0 flex items-center justify-center bg-rose-500 text-white font-bold rounded-2xl shadow-xl dequeue-anim">
+                        @dequeueElement
+                    </div>
+                }
+
+                @foreach (var (value, index) in queue.Select((v, i) => (v, i)))
+                {
+                    var isActive = index == activeIndex;
+                    <div class="relative w-20 h-20 flex-shrink-0 flex items-center justify-center bg-indigo-500 text-white font-bold rounded-2xl shadow-lg @(isActive && activeType == "enqueue" ? "enqueue-anim" : "")">
+                        @value
+                        @if (index == 0)
+                        {
+                            <div class="absolute -top-8 text-[10px] font-bold text-rose-500 uppercase tracking-widest">Front</div>
+                        }
+                        @if (index == queue.Count - 1)
+                        {
+                            <div class="absolute -bottom-8 text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Rear</div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+
+    private List<int> queue = new();
+    private string inputValue = "";
+    private string message = "";
+    private bool showInput;
+    private int? activeIndex;
+    private string? activeType;
+    private int? dequeueElement;
+
+    private void ShowMessage(string msg) => message = msg;
+
+    private async Task HandleEnqueue()
+    {
+        if (!showInput)
+        {
+            showInput = true;
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(inputValue))
+        {
+            ShowMessage("Please enter a value");
+            return;
+        }
+
+        if (int.TryParse(inputValue, out int value))
+        {
+            queue.Add(value);
+            activeIndex = queue.Count - 1;
+            activeType = "enqueue";
+            inputValue = "";
+            showInput = false;
+            ShowMessage($"Enqueued: [ {value} ]");
+
+            await Task.Delay(800);
+            activeIndex = null;
+            activeType = null;
+        }
+        else
+        {
+            ShowMessage("Please enter a valid number");
+        }
+    }
+
+    private async Task HandleDequeue()
+    {
+        showInput = false;
+        if (queue.Count == 0)
+        {
+            ShowMessage("Queue is empty! Cannot dequeue.");
+            return;
+        }
+
+        int removed = queue[0];
+        queue.RemoveAt(0);
+        
+        dequeueElement = removed;
+        activeType = "dequeue";
+        
+        StateHasChanged();
+        
+        await Task.Delay(800);
+        dequeueElement = null;
+        activeType = null;
+        ShowMessage($"Dequeued: [ {removed} ]");
+    }
+
+    private async Task HandleKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await HandleEnqueue();
+        }
+    }
+}

@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\buildMultiTargeting\DSA-Visualizer.Blazor.props" />
+</Project>

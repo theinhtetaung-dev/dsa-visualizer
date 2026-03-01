@@ -1,0 +1,217 @@
+@page "/circular-queue"
+
+<div class="p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-300">
+
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">Circular Queue Visualizer @(size != null ? $"(Size: {size})" : "")</h1>
+    <p class="text-slate-500 dark:text-slate-400 mb-8 max-w-2xl">
+        A Circular Queue is a linear data structure in which the last position is connected back to the first position to make a circle.
+    </p>
+
+    @if (size == null)
+    {
+        <div class="flex flex-col space-y-4 mb-10 max-w-xs">
+            <h2 class="text-sm font-bold text-slate-400 uppercase tracking-widest">Set Queue Size (1–10)</h2>
+            <div class="flex items-center gap-3">
+                <input type="number"
+                       @bind="sizeInput"
+                       class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:text-white"
+                       placeholder="Size" />
+                <button @onclick="InitializeQueue" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-500/30">
+                    Initialize
+                </button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="flex flex-wrap items-center gap-4 mb-10">
+            @if (showInput)
+            {
+                <input type="number"
+                       @bind="inputValue"
+                       class="w-32 px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:text-white"
+                       placeholder="Value" />
+            }
+            <button @onclick="HandleEnqueue" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-500/30">
+                Enqueue
+            </button>
+            <button @onclick="HandleDequeue" class="px-6 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-rose-500/30">
+                Dequeue
+            </button>
+            <button @onclick="() => size = null" class="px-6 py-2.5 bg-slate-500 hover:bg-slate-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-slate-500/30">
+                Reset
+            </button>
+        </div>
+
+        <div class="flex justify-center items-center py-20 min-h-[450px]">
+            <div class="relative w-[300px] h-[300px]">
+                @for (int i = 0; i < size.Value; i++)
+                {
+                    var index = i;
+                    var pos = GetCircularPosition(index, size.Value);
+                    var isFront = index == front;
+                    var isRear = index == rear;
+                    var value = queue[index];
+
+                    <div class="absolute w-16 h-16 flex items-center justify-center rounded-2xl font-bold transition-all duration-500 border-2 shadow-lg @(value != null ? "bg-indigo-500 border-indigo-400 text-white" : "bg-slate-50 dark:bg-slate-950/30 border-slate-100 dark:border-slate-800 text-slate-300 dark:text-slate-700") @(isFront ? "ring-4 ring-rose-500 ring-offset-4 dark:ring-offset-slate-900" : "") @(isRear ? "ring-4 ring-emerald-500 ring-offset-4 dark:ring-offset-slate-900" : "") @(itemToAnimate == index ? (lastAction == "enqueue" ? "enqueue-anim" : "dequeue-anim") : "")"
+                         style="left: calc(50% + @(pos.X)px - 32px); top: calc(50% + @(pos.Y)px - 32px);">
+                        <div class="z-10">
+                            @(value != null ? value : index)
+                        </div>
+                        
+                        @if (isFront)
+                        {
+                            <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-[10px] font-bold text-rose-500 uppercase tracking-widest bg-white dark:bg-slate-900 px-2 py-0.5 rounded-full border border-rose-200 dark:border-rose-900 shadow-sm">Front</div>
+                        }
+                        @if (isRear)
+                        {
+                            <div class="absolute -bottom-8 left-1/2 -translate-x-1/2 text-[10px] font-bold text-emerald-500 uppercase tracking-widest bg-white dark:bg-slate-900 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-900 shadow-sm">Rear</div>
+                        }
+                    </div>
+                }
+                
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div class="w-40 h-40 rounded-full border-4 border-dashed border-slate-200 dark:border-slate-800 opacity-20 animate-[spin_20s_linear_infinite]"></div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="inline-flex items-center px-4 py-2 mb-8 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg border border-indigo-100 dark:border-indigo-800 animate-in fade-in slide-in-from-top-1">
+            <i class="bi bi-info-circle mr-2"></i>
+            @message
+        </div>
+    }
+</div>
+
+@code {
+
+    private int? size;
+    private string sizeInput = "";
+    private List<int?> queue = new();
+    private int front = -1;
+    private int rear = -1;
+    private string inputValue = "";
+    private string message = "";
+    private string messageType = "info";
+    private bool showInput;
+    private int? itemToAnimate;
+    private string? lastAction;
+
+    private void ShowMessage(string msg, string type = "info")
+    {
+        message = msg;
+        messageType = type;
+    }
+
+    private void InitializeQueue()
+    {
+        if (int.TryParse(sizeInput, out int s) && s >= 1 && s <= 10)
+        {
+            size = s;
+            queue = Enumerable.Repeat<int?>(null, s).ToList();
+            front = -1;
+            rear = -1;
+            ShowMessage($"Circular Queue initialized with size {s}", "success");
+        }
+        else
+        {
+            ShowMessage("Queue size must be between 1 and 10", "error");
+        }
+    }
+
+    private async Task HandleEnqueue()
+    {
+        if (!showInput)
+        {
+            showInput = true;
+            return;
+        }
+
+        if (size == null) return;
+
+        if (string.IsNullOrWhiteSpace(inputValue))
+        {
+            ShowMessage("Please enter a value", "error");
+            return;
+        }
+
+        if (int.TryParse(inputValue, out int value))
+        {
+            if ((rear + 1) % size == front)
+            {
+                ShowMessage("Queue is full! Cannot enqueue.", "error");
+                return;
+            }
+
+            if (front == -1)
+            {
+                front = 0;
+                rear = 0;
+                queue[0] = value;
+            }
+            else
+            {
+                rear = (rear + 1) % size.Value;
+                queue[rear] = value;
+            }
+
+            itemToAnimate = rear;
+            lastAction = "enqueue";
+
+            inputValue = "";
+            showInput = false;
+            ShowMessage($"Enqueued {value} to the circular queue", "success");
+
+            await Task.Delay(500);
+            itemToAnimate = null;
+        }
+        else
+        {
+            ShowMessage("Please enter a valid number", "error");
+        }
+    }
+
+    private async Task HandleDequeue()
+    {
+        if (size == null) return;
+
+        if (front == -1)
+        {
+            ShowMessage("Queue is empty! Cannot dequeue.", "error");
+            return;
+        }
+
+        int? dequeuedValue = queue[front];
+        itemToAnimate = front;
+        lastAction = "dequeue";
+        StateHasChanged();
+        await Task.Delay(500);
+
+        queue[front] = null;
+        itemToAnimate = null;
+
+        if (front == rear)
+        {
+            front = -1;
+            rear = -1;
+        }
+        else
+        {
+            front = (front + 1) % size.Value;
+        }
+
+        ShowMessage($"Dequeued {dequeuedValue} from the circular queue", "success");
+    }
+
+    private (double X, double Y) GetCircularPosition(int index, int total)
+    {
+        double angle = (index * 360.0) / total - 90;
+        double radius = 150;
+        double x = radius * Math.Cos((angle * Math.PI) / 180);
+        double y = radius * Math.Sin((angle * Math.PI) / 180);
+        return (x, y);
+    }
+}

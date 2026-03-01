@@ -1,0 +1,79 @@
+﻿<div class="flex flex-col h-full bg-white dark:bg-slate-900 transition-colors duration-300">
+    <div class="px-6 py-8 flex items-center space-x-3">
+        <img src="logo.png" alt="Logo" class="w-10 h-10 rounded-xl shadow-lg border-2 border-primary/20" />
+        <span class="text-xl font-extrabold tracking-tight text-slate-800 dark:text-white">
+            DSA <span class="text-primary">Viz</span>
+        </span>
+    </div>
+
+    <nav class="flex-1 px-4 space-y-2 overflow-y-auto pb-8">
+        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider px-2 mb-2">General</div>
+        <NavLink class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group hover:bg-slate-50 dark:hover:bg-slate-700/50" 
+                 href="" Match="NavLinkMatch.All" ActiveClass="bg-primary/10 text-primary dark:bg-primary/20 font-semibold ring-1 ring-primary/20">
+            <i class="bi bi-grid-fill text-lg"></i>
+            <span>Dashboard</span>
+        </NavLink>
+
+        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider px-2 mt-6 mb-2">Linear Data Structures</div>
+        
+        <NavLink class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group hover:bg-slate-50 dark:hover:bg-slate-700/50" 
+                 href="stack" ActiveClass="bg-primary/10 text-primary dark:bg-primary/20 font-semibold ring-1 ring-primary/20">
+            <i class="bi bi-database text-lg"></i>
+            <span>Stack</span>
+        </NavLink>
+
+        <NavLink class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group hover:bg-slate-50 dark:hover:bg-slate-700/50" 
+                 href="queue" ActiveClass="bg-primary/10 text-primary dark:bg-primary/20 font-semibold ring-1 ring-primary/20">
+            <i class="bi bi-list-ol text-lg"></i>
+            <span>Queue</span>
+        </NavLink>
+
+        <NavLink class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group hover:bg-slate-50 dark:hover:bg-slate-700/50" 
+                 href="circular-queue" ActiveClass="bg-primary/10 text-primary dark:bg-primary/20 font-semibold ring-1 ring-primary/20">
+            <i class="bi bi-circle text-lg"></i>
+            <span>Circular Queue</span>
+        </NavLink>
+
+        <NavLink class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group hover:bg-slate-50 dark:hover:bg-slate-700/50" 
+                 href="priority-queue" ActiveClass="bg-primary/10 text-primary dark:bg-primary/20 font-semibold ring-1 ring-primary/20">
+            <i class="bi bi-graph-up text-lg"></i>
+            <span>Priority Queue</span>
+        </NavLink>
+
+        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider px-2 mt-6 mb-2">Linked Lists</div>
+
+        <NavLink class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group hover:bg-slate-50 dark:hover:bg-slate-700/50" 
+                 href="singly-linked-list" ActiveClass="bg-primary/10 text-primary dark:bg-primary/20 font-semibold ring-1 ring-primary/20">
+            <i class="bi bi-link text-lg"></i>
+            <span>Singly Linked List</span>
+        </NavLink>
+
+        <NavLink class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group hover:bg-slate-50 dark:hover:bg-slate-700/50" 
+                 href="doubly-linked-list" ActiveClass="bg-primary/10 text-primary dark:bg-primary/20 font-semibold ring-1 ring-primary/20">
+            <i class="bi bi-link-45deg text-lg"></i>
+            <span>Doubly Linked List</span>
+        </NavLink>
+
+        <NavLink class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group hover:bg-slate-50 dark:hover:bg-slate-700/50" 
+                 href="circular-singly-linked-list" ActiveClass="bg-primary/10 text-primary dark:bg-primary/20 font-semibold ring-1 ring-primary/20">
+            <i class="bi bi-arrow-repeat text-lg"></i>
+            <span>Circular Singly</span>
+        </NavLink>
+
+        <NavLink class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group hover:bg-slate-50 dark:hover:bg-slate-700/50" 
+                 href="circular-doubly-linked-list" ActiveClass="bg-primary/10 text-primary dark:bg-primary/20 font-semibold ring-1 ring-primary/20">
+            <i class="bi bi-diagram-2 text-lg"></i>
+            <span>Circular Doubly</span>
+        </NavLink>
+    </nav>
+
+    <div class="p-6 border-t border-slate-100 dark:border-slate-700/50 bg-slate-50/50 dark:bg-slate-900/30">
+        <p class="text-xs text-slate-400 font-medium">© 2026 DSA Visualizer</p>
+    </div>
+</div>
+
+@code {
+    private bool collapseNavMenu = true;
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+    private void ToggleNavMenu() => collapseNavMenu = !collapseNavMenu;
+}

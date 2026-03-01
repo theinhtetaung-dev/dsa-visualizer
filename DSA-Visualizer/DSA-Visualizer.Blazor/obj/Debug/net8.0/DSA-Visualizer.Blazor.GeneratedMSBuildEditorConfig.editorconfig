@@ -1,0 +1,77 @@
+is_global = true
+build_property.EnableAotAnalyzer = 
+build_property.EnableSingleFileAnalyzer = 
+build_property.EnableTrimAnalyzer = false
+build_property.IncludeAllContentForSelfExtract = 
+build_property.TargetFramework = net8.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = false
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = browser
+build_property.RootNamespace = DSA-Visualizer.Blazor
+build_property.RootNamespace = DSA-Visualizer.Blazor
+build_property.ProjectDir = C:\Users\DELL\Desktop\Bolt\DSA-Visualizer\DSA-Visualizer\DSA-Visualizer.Blazor\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = false
+build_property.RazorLangVersion = 8.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = C:\Users\DELL\Desktop\Bolt\DSA-Visualizer\DSA-Visualizer\DSA-Visualizer.Blazor
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 8.0
+build_property.EnableCodeStyleSeverity = 
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/App.razor]
+build_metadata.AdditionalFiles.TargetPath = QXBwLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = X0ltcG9ydHMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/Layout/MainLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = TGF5b3V0XE1haW5MYXlvdXQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-mzfrekmm0n
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/Layout/NavMenu.razor]
+build_metadata.AdditionalFiles.TargetPath = TGF5b3V0XE5hdk1lbnUucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-8m3mmczgpz
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/Pages/CircularDoublyLinkedList.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2lyY3VsYXJEb3VibHlMaW5rZWRMaXN0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-g6dbkfh90g
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/Pages/CircularQueue.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2lyY3VsYXJRdWV1ZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-vysajx6gz8
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/Pages/CircularSinglyLinkedList.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2lyY3VsYXJTaW5nbHlMaW5rZWRMaXN0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-bioavvo6vr
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/Pages/DoublyLinkedList.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRG91Ymx5TGlua2VkTGlzdC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-r8aua0bsud
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/Pages/Home.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSG9tZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-3la8a3u3lg
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/Pages/PriorityQueue.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJpb3JpdHlRdWV1ZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-gyl46i7h9x
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/Pages/Queue.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUXVldWUucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-7nsjweqo32
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/Pages/SinglyLinkedList.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2luZ2x5TGlua2VkTGlzdC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-lke8rucat5
+
+[C:/Users/DELL/Desktop/Bolt/DSA-Visualizer/DSA-Visualizer/DSA-Visualizer.Blazor/Pages/Stack.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU3RhY2sucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-tt5ksoo1df

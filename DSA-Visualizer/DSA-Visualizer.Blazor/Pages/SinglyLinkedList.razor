@@ -1,0 +1,216 @@
+@page "/singly-linked-list"
+@using System.Collections.Generic
+
+<div class="p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-300">
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">Singly Linked List Visualizer</h1>
+    <p class="text-slate-500 dark:text-slate-400 mb-8 max-w-2xl">
+        Each node contains data and a reference (pointer) to the next node in the sequence. Each step is visualized with smooth transitions.
+    </p>
+
+    <div class="flex flex-wrap items-center gap-3 mb-10">
+        @foreach (var btn in new[] { "Insert Begin", "Insert End", "Insert Before", "Insert After", "Delete Begin", "Delete End", "Delete by Value" })
+        {
+            var isInsert = btn.StartsWith("Insert");
+            <button class="px-5 py-2.5 rounded-xl font-bold transition-all shadow-sm @(activeAction == btn ? "bg-indigo-600 text-white shadow-indigo-500/30 scale-105" : isInsert ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-800/40" : "bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-800/40")"
+                    @onclick="() => HandleActionClick(btn)">
+                @btn
+            </button>
+        }
+    </div>
+
+    @if (!string.IsNullOrEmpty(activeAction) && (activeAction.StartsWith("Insert") || activeAction == "Delete by Value"))
+    {
+        <div class="flex items-center gap-4 p-6 bg-slate-50 dark:bg-slate-950/50 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 mb-10 animate-in fade-in zoom-in-95">
+            <div class="flex flex-col space-y-1">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-1">Value to @(activeAction.Split(' ')[0])</span>
+                <input type="number"
+                       placeholder="0"
+                       class="w-32 px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition-all dark:text-white"
+                       @bind="valueStr" />
+            </div>
+            
+            @if (activeAction == "Insert Before" || activeAction == "Insert After")
+            {
+                <div class="flex flex-col space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-1">Target Value</span>
+                    <input type="number"
+                           placeholder="Target"
+                           class="w-32 px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition-all dark:text-white"
+                           @bind="targetStr" />
+                </div>
+            }
+            
+            <button class="self-end px-8 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition-all shadow-lg shadow-indigo-500/30" @onclick="ExecuteAction">
+                Execute
+            </button>
+        </div>
+    }
+
+    <div class="py-10 overflow-x-auto scrollbar-hide">
+        @if (list.Count == 0)
+        {
+            <div class="text-center text-slate-400 dark:text-slate-600 font-medium italic py-20">The list is currently empty</div>
+        }
+        else
+        {
+            <div class="flex items-center space-x-0 min-h-[200px] px-10">
+                <div class="flex-shrink-0 flex flex-col items-center mr-8">
+                    <span class="text-[10px] font-bold text-rose-500 uppercase tracking-[0.2em] mb-4">Head</span>
+                    <div class="w-1.5 h-12 bg-gradient-to-b from-rose-500 to-indigo-500 rounded-full"></div>
+                </div>
+
+                @for (int i = 0; i < list.Count; i++)
+                {
+                    var node = list[i];
+                    var isTail = i == list.Count - 1;
+                    <div class="flex items-center @(removingNodeId == node.Id ? "delete-anim" : (lastInsertedNodeId == node.Id ? "insert-anim" : ""))">
+                        <div class="relative flex-shrink-0 w-32 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden group hover:border-indigo-500 dark:hover:border-indigo-500 transition-all duration-300">
+                            <div class="h-12 flex items-center justify-center bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 text-lg font-black text-indigo-600 dark:text-indigo-400">
+                                @node.Data
+                            </div>
+                            <div class="h-8 flex items-center justify-center bg-white dark:bg-slate-900 text-[10px] font-mono text-slate-400">
+                                @(node.Next?.ToString() ?? "NULL")
+                            </div>
+                            
+                            <div class="absolute top-1 right-1 w-2 h-2 rounded-full bg-slate-200 dark:bg-slate-700"></div>
+                        </div>
+
+                        @if (!isTail)
+                        {
+                            <div class="flex-shrink-0 w-16 h-0.5 bg-indigo-500/30 relative">
+                                <div class="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 border-t-2 border-r-2 border-indigo-500/50 rotate-45"></div>
+                                <div class="absolute inset-0 bg-indigo-500 animate-[shimmer_2s_infinite]"></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="flex-shrink-0 w-20 flex flex-col items-center ml-4">
+                                <div class="w-8 h-8 rounded-full border-2 border-slate-200 dark:border-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-400">/</div>
+                                <span class="text-[10px] font-bold text-slate-300 uppercase tracking-widest mt-2">Tail</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+
+    private List<Node> list = new();
+    private string valueStr = "";
+    private string targetStr = "";
+    private string? activeAction;
+    private int? lastInsertedNodeId;
+    private int? removingNodeId;
+    private static int NODE_ID = 0;
+    private static int ADDRESS = 1000;
+
+    private class Node
+    {
+        public int Id { get; set; }
+        public int Data { get; set; }
+        public int Address { get; set; }
+        public int? Next { get; set; }
+    }
+
+    private void HandleActionClick(string action)
+    {
+        activeAction = action;
+
+        if (action == "Delete Begin" && list.Count > 0)
+        {
+            _ = DeleteNode(0);
+            activeAction = null;
+        }
+        else if (action == "Delete End" && list.Count > 0)
+        {
+            _ = DeleteNode(list.Count - 1);
+            activeAction = null;
+        }
+    }
+
+    private void UpdateLinks()
+    {
+        for (int i = 0; i < list.Count; i++)
+        {
+            list[i].Next = i < list.Count - 1 ? list[i + 1].Address : null;
+        }
+    }
+
+    private async Task InsertNodeAt(Node newNode, int index)
+    {
+        list.Insert(index, newNode);
+        lastInsertedNodeId = newNode.Id;
+        UpdateLinks();
+        StateHasChanged();
+        await Task.Delay(800);
+        lastInsertedNodeId = null;
+    }
+
+    private async Task DeleteNode(int index)
+    {
+        removingNodeId = list[index].Id;
+        StateHasChanged();
+        await Task.Delay(500);
+        list.RemoveAt(index);
+        removingNodeId = null;
+        UpdateLinks();
+    }
+
+    private async Task ExecuteAction()
+    {
+        if (activeAction == null) return;
+        
+        int? v = int.TryParse(valueStr, out int val) ? val : null;
+        int? t = int.TryParse(targetStr, out int targetVal) ? targetVal : null;
+
+        switch (activeAction)
+        {
+            case "Insert Begin":
+                if (v == null) return;
+                ADDRESS += 1000;
+                await InsertNodeAt(new Node { Id = NODE_ID++, Data = v.Value, Address = ADDRESS }, 0);
+                valueStr = "";
+                break;
+
+            case "Insert End":
+                if (v == null) return;
+                ADDRESS += 1000;
+                await InsertNodeAt(new Node { Id = NODE_ID++, Data = v.Value, Address = ADDRESS }, list.Count);
+                valueStr = "";
+                break;
+
+            case "Insert Before":
+                if (v == null || t == null) return;
+                int iBefore = list.FindIndex(n => n.Data == t.Value);
+                if (iBefore == -1) return;
+                ADDRESS += 1000;
+                await InsertNodeAt(new Node { Id = NODE_ID++, Data = v.Value, Address = ADDRESS }, iBefore);
+                valueStr = "";
+                targetStr = "";
+                break;
+
+            case "Insert After":
+                if (v == null || t == null) return;
+                int iAfter = list.FindIndex(n => n.Data == t.Value);
+                if (iAfter == -1) return;
+                ADDRESS += 1000;
+                await InsertNodeAt(new Node { Id = NODE_ID++, Data = v.Value, Address = ADDRESS }, iAfter + 1);
+                valueStr = "";
+                targetStr = "";
+                break;
+
+            case "Delete by Value":
+                if (v == null) return;
+                int iDel = list.FindIndex(n => n.Data == v.Value);
+                if (iDel == -1) return;
+                await DeleteNode(iDel);
+                valueStr = "";
+                break;
+        }
+
+        activeAction = null;
+    }
+}

@@ -1,0 +1,171 @@
+@page "/stack"
+@using System.Timers
+
+<div class="p-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-300">
+
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">Stack Visualizer</h1>
+    <p class="text-slate-500 dark:text-slate-400 mb-8 max-w-2xl">
+        A Stack is a linear data structure that follows the LIFO (Last In First Out) principle.
+        The last element added is the first one to be removed.
+    </p>
+
+    <div class="flex flex-wrap items-center gap-4 mb-10">
+        @if (showInput)
+        {
+            <div class="relative group">
+                <input type="number"
+                       class="w-40 px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:text-white"
+                       @bind="inputValue"
+                       @bind:event="oninput"
+                       @onkeypress="HandleKeyPress"
+                       placeholder="Value"
+                       @ref="inputElement" />
+            </div>
+        }
+        <button @onclick="HandlePush" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-500/30">Push</button>
+        <button @onclick="HandlePop" class="px-6 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-rose-500/30">Pop</button>
+        <button @onclick="HandlePeek" class="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-emerald-500/30">Peek</button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="inline-flex items-center px-4 py-2 mb-8 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg border border-indigo-100 dark:border-indigo-800 animate-in fade-in slide-in-from-top-1">
+            <i class="bi bi-info-circle mr-2"></i>
+            @message
+        </div>
+    }
+
+    <div class="flex justify-center py-10">
+        <div class="relative w-64 min-h-[400px] p-6 bg-slate-50 dark:bg-slate-950/50 rounded-b-3xl border-x-4 border-b-4 border-slate-200 dark:border-slate-800 flex flex-col items-center space-y-3">
+            @if (stack.Count == 0)
+            {
+                <div class="absolute inset-0 flex items-center justify-center text-slate-400 dark:text-slate-600 font-medium italic">Stack is Empty</div>
+            }
+            else
+            {
+                @foreach (var (value, index) in stack.Select((v, i) => (v, i)).Reverse())
+                {
+                    var isPoppingElement = index == poppingIndex;
+                    var isTop = index == stack.Count - 1;
+                    <div class="relative w-20 h-20 flex items-center justify-center bg-indigo-500 text-white font-bold rounded-2xl shadow-lg @(activeIndex == index && activeType == "push" ? "push-anim" : "") @(activeIndex == index && activeType == "peek" ? "peek-anim" : "") @(isPoppingElement ? "bg-red-600" : "") @(isPoppingElement && activeType == "pop" ? "pop-anim" : "")">
+                        @value
+                        @if (isTop)
+                        {
+                            <div class="absolute -right-16 flex items-center group">
+                                <i class="bi bi-arrow-left text-2xl text-indigo-500 mr-1 animate-pulse"></i>
+                                <span class="text-xs font-bold text-indigo-500 uppercase tracking-widest">Top</span>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+
+    private List<int> stack = new();
+    private string inputValue = "";
+    private string message = "";
+    private int? activeIndex;
+    private string? activeType;
+    private int? poppingIndex;
+    private bool showInput;
+    private ElementReference inputElement;
+
+    private void ShowMessage(string msg) => message = msg;
+
+    private async Task HandlePush()
+    {
+        if (!showInput)
+        {
+            showInput = true;
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(inputValue))
+        {
+            ShowMessage("Please enter a value");
+            return;
+        }
+
+        if (int.TryParse(inputValue, out int value))
+        {
+            stack.Add(value);
+            activeIndex = stack.Count - 1;
+            activeType = "push";
+            inputValue = "";
+            showInput = false;
+            ShowMessage($"Pushed: [ {value} ]");
+
+            await Task.Delay(800);
+            activeIndex = null;
+            activeType = null;
+        }
+        else
+        {
+            ShowMessage("Please enter a valid number");
+        }
+    }
+
+    private async Task HandlePop()
+    {
+        showInput = false;
+        if (stack.Count == 0)
+        {
+            ShowMessage("Stack is empty! Cannot pop.");
+            return;
+        }
+
+        int topIndex = stack.Count - 1;
+        int poppedValue = stack[topIndex];
+        
+        poppingIndex = topIndex;
+        activeType = "highlight"; // Turn red first
+        ShowMessage($"Highlighting Top: [ {poppedValue} ]");
+        
+        StateHasChanged();
+        await Task.Delay(500); // 500ms highlight phase
+        
+        activeType = "pop"; // Start animation
+        ShowMessage($"Popping: [ {poppedValue} ]");
+        
+        StateHasChanged();
+        await Task.Delay(800);
+        
+        stack.RemoveAt(topIndex);
+        poppingIndex = null;
+        activeType = null;
+        ShowMessage($"Popped: [ {poppedValue} ]");
+    }
+
+    private async Task HandlePeek()
+    {
+        showInput = false;
+        if (stack.Count == 0)
+        {
+            ShowMessage("Stack is empty! Nothing to peek.");
+            return;
+        }
+
+        int topIndex = stack.Count - 1;
+        int topValue = stack[topIndex];
+
+        activeIndex = topIndex;
+        activeType = "peek";
+        ShowMessage($"Peeked: [ {topValue} ]");
+
+        await Task.Delay(800);
+        activeIndex = null;
+        activeType = null;
+    }
+
+    private async Task HandleKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await HandlePush();
+        }
+    }
+}

@@ -1,0 +1,46 @@
+﻿@page "/"
+
+<PageTitle>Dashboard | DSA Visualizer</PageTitle>
+
+<div class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div class="flex flex-col space-y-2">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Welcome back!</h1>
+        <p class="text-slate-500 dark:text-slate-400">Choose a data structure to start your interactive learning journey.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        @foreach (var ds in dataStructures)
+        {
+            <a href="@ds.Id" class="group relative flex flex-col p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-2xl hover:border-indigo-500/50 dark:hover:border-indigo-500/50 transition-all duration-500 overflow-hidden">
+                <div class="absolute top-0 right-0 -mr-4 -mt-4 w-24 h-24 bg-indigo-500/5 rounded-full group-hover:scale-150 transition-transform duration-700"></div>
+                
+                <div class="mb-5 flex items-center justify-center w-14 h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 text-indigo-500 group-hover:bg-indigo-500 group-hover:text-white group-hover:shadow-[0_0_20px_rgba(99,102,241,0.4)] transition-all duration-300">
+                    <i class="@ds.Icon text-2xl"></i>
+                </div>
+                
+                <h3 class="text-xl font-bold text-slate-800 dark:text-white mb-2 group-hover:text-indigo-500 transition-colors">@ds.Name</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 line-clamp-2">Visualize the mechanics of @ds.Name with interactive animations.</p>
+                
+                <div class="mt-8 flex items-center text-indigo-500 font-bold text-xs uppercase tracking-widest opacity-0 group-hover:opacity-100 transform translate-x-4 group-hover:translate-x-0 transition-all duration-500">
+                    Launch <i class="bi bi-arrow-right-short ml-1 text-xl"></i>
+                </div>
+            </a>
+        }
+    </div>
+</div>
+
+@code {
+    private List<DataStructureInfo> dataStructures = new()
+    {
+        new("stack", "Stack", "bi bi-database"),
+        new("queue", "Queue", "bi bi-list-ol"),
+        new("circular-queue", "Circular Queue", "bi bi-circle"),
+        new("priority-queue", "Priority Queue", "bi bi-graph-up"),
+        new("singly-linked-list", "Singly Linked List", "bi bi-link"),
+        new("doubly-linked-list", "Doubly Linked List", "bi bi-link-45deg"),
+        new("circular-singly-linked-list", "Circular Singly", "bi bi-arrow-repeat"),
+        new("circular-doubly-linked-list", "Circular Doubly", "bi bi-diagram-2")
+    };
+
+    public record DataStructureInfo(string Id, string Name, string Icon);
+}
