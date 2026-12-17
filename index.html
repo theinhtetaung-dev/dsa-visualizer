@@ -1,16 +1,2806 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Interactive Data Structure Visualizer</title>
-    <meta property="og:image" content="https://bolt.new/static/og_default.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://bolt.new/static/og_default.png" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlgoFlow — Circle-Doodle Glassmorphism DSA Visualizer</title>
+
+  <!-- Fonts: Itim (Display/Nodes), Mali (UI/Pseudo), JetBrains Mono (C Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Itim&family=JetBrains+Mono:wght@400;500;600;700&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Itim', 'cursive'],
+            sans: ['Mali', 'cursive'],
+            code: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            floral: '#F6F5EC',
+            skyref: '#6BABCF',
+            mutedteal: '#8BA889',
+            ink: '#24343A',
+            coral: '#D6856B',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       STYLE #15: CIRCLE-BASED DOODLE + FLAT GLASSMORPHISM (ZERO GRADIENTS)
+       Exact Palette: #F6F5EC, #6BABCF, #8BA889, #24343A, #D6856B
+       ========================================================================= */
+    :root {
+      --floral: #F6F5EC;
+      --sky: #6BABCF;
+      --teal: #8BA889;
+      --ink: #24343A;
+      --coral: #D6856B;
+      --glass-bg: rgba(246, 245, 236, 0.76);
+      --glass-strong: rgba(246, 245, 236, 0.90);
+      --shadow-flat: 4px 4px 0px #24343A;
+      --shadow-sm: 2px 3px 0px rgba(36, 52, 58, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      background-color: var(--floral);
+      color: var(--ink);
+      font-family: 'Mali', cursive;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Itim', cursive;
+      letter-spacing: 0.01em;
+    }
+
+    /* Ambient Flat Blurred Circles (NO GRADIENTS) */
+    .ambient-circle {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(66px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.36;
+    }
+
+    /* Glassmorphism + Doodle Borders */
+    .doodle-glass {
+      background-color: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 2px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: var(--shadow-flat);
+    }
+
+    .doodle-capsule {
+      background-color: var(--glass-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: var(--shadow-flat);
+    }
+
+    .doodle-card {
+      background-color: rgba(246, 245, 236, 0.88);
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .doodle-pill {
+      background-color: rgba(246, 245, 236, 0.92);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 2px 2px 0px rgba(36, 52, 58, 0.16);
+    }
+
+    .doodle-btn {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 140ms ease, background-color 140ms ease;
+      user-select: none;
+    }
+    .doodle-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 3px 5px 0px rgba(36, 52, 58, 0.24);
+    }
+    .doodle-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.96);
+      box-shadow: 1px 1px 0px rgba(36, 52, 58, 0.20);
+    }
+    .doodle-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Circular-Thumb Doodle Range Slider */
+    input[type="range"].doodle-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background-color: rgba(36, 52, 58, 0.16);
+      border: 1.5px solid var(--ink);
+      height: 8px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].doodle-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background-color: var(--sky);
+      border: 2px solid var(--ink);
+      box-shadow: 1px 2px 0px rgba(36, 52, 58, 0.22);
+    }
+    input[type="range"].doodle-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background-color: var(--sky);
+      border: 2px solid var(--ink);
+      box-shadow: 1px 2px 0px rgba(36, 52, 58, 0.22);
+    }
+
+    /* Scrubber Track (solid flat fill, no gradients) */
+    .scrubber-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background-color: rgba(36, 52, 58, 0.14);
+      border: 2px solid var(--ink);
+      cursor: pointer;
+      touch-action: none;
+    }
+    .scrubber-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background-color: var(--teal);
+      border-radius: 999px;
+      pointer-events: none;
+      transition: width 60ms linear;
+    }
+    .scrubber-thumb {
+      position: absolute;
+      top: 50%;
+      width: 18px; height: 18px;
+      border-radius: 999px;
+      background-color: var(--floral);
+      border: 2.5px solid var(--ink);
+      transform: translate(-50%, -50%);
+      box-shadow: 1px 2px 0px rgba(36, 52, 58, 0.22);
+      pointer-events: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .doodle-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .doodle-scroll::-webkit-scrollbar-track { background: transparent; }
+    .doodle-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(36, 52, 58, 0.24);
+      border-radius: 999px;
+    }
+
+    /* =========================================================================
+       SORTING: PERSISTENT ABSOLUTE PILL-BARS
+       ========================================================================= */
+    .sort-bar {
+      position: absolute;
+      bottom: 24px; left: 0;
+      background-color: var(--floral);
+      border: 2px solid var(--ink);
+      border-radius: 999px 999px 14px 14px;
+      box-shadow: 2px 3px 0px rgba(36, 52, 58, 0.16);
+      transform-origin: center bottom;
+      will-change: transform, height, background-color;
+    }
+    .sort-bar .bar-cap {
+      position: absolute;
+      top: -15px; left: 50%;
+      transform: translateX(-50%);
+      min-width: 26px; height: 26px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background-color: var(--floral);
+      border: 2px solid var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Itim', cursive;
+      font-size: 12px; font-weight: 700; color: var(--ink);
+      box-shadow: 1px 2px 0px rgba(36, 52, 58, 0.16);
+    }
+    .sort-bar.comparing { background-color: var(--sky); border-style: dashed; z-index: 12; }
+    .sort-bar.comparing .bar-cap { background-color: var(--floral); box-shadow: 0 0 0 4px rgba(107, 171, 207, 0.45); }
+    .sort-bar.swapping { background-color: var(--coral); z-index: 20; }
+    .sort-bar.swapping .bar-cap { background-color: var(--coral); box-shadow: 0 0 0 4px rgba(214, 133, 107, 0.45); }
+    .sort-bar.holding { background-color: var(--coral); border-style: dashed; z-index: 24; }
+    .sort-bar.holding .bar-cap { background-color: var(--floral); box-shadow: 0 0 0 4px rgba(214, 133, 107, 0.55); }
+    .sort-bar.pivot { background-color: var(--ink); color: var(--floral); z-index: 15; }
+    .sort-bar.pivot .bar-cap { background-color: var(--coral); color: var(--ink); }
+    .sort-bar.sorted { background-color: var(--teal); z-index: 5; }
+    .sort-bar.sorted .bar-cap { background-color: var(--teal); color: var(--ink); }
+
+    /* =========================================================================
+       CODE TRACE (PSEUDO & C CODE, FLAT PALETTE SYNTAX HIGHLIGHT)
+       ========================================================================= */
+    .code-panel {
+      background-color: rgba(246, 245, 236, 0.94);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 2px 2px 0px rgba(36, 52, 58, 0.12);
+    }
+    .code-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 2.5px 6px;
+      border-left: 3px solid transparent;
+      border-radius: 8px;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .code-line.active {
+      background-color: rgba(107, 171, 207, 0.24);
+      border-left-color: #6BABCF;
+      font-weight: 700;
+    }
+    .code-dot {
+      width: 7px; height: 7px;
+      margin-top: 5px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background-color: var(--floral);
+      flex-shrink: 0;
+    }
+    .code-line.active .code-dot {
+      background-color: #6BABCF;
+      animation: dotBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+    }
+    @keyframes dotBounce {
+      from { transform: scale(1); }
+      to { transform: scale(1.38); }
+    }
+    .c-kw  { color: #2A6E94; font-weight: 700; }
+    .c-cm  { color: #4F724D; font-style: italic; }
+    .c-num { color: #B45A3F; font-weight: 600; }
+    .c-str { color: #B45A3F; }
+
+    /* =========================================================================
+       DATA STRUCTURES ANIMATIONS & CARDS
+       ========================================================================= */
+    .ds-select-card {
+      background-color: rgba(246, 245, 236, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: 4px 4px 0px #24343A;
+      cursor: pointer;
+      transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 160ms ease;
+    }
+    .ds-select-card:hover {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 6px 8px 0px #24343A;
+    }
+    .ds-select-card:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 2px 2px 0px #24343A;
+    }
+    .ds-tube {
+      border-left: 3px solid var(--ink);
+      border-right: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+      border-radius: 8px 8px 26px 26px;
+      background-color: rgba(246, 245, 236, 0.66);
+      box-shadow: 4px 4px 0px rgba(36, 52, 58, 0.16);
+    }
+    .ds-node-pill {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 2px 3px 0px rgba(36, 52, 58, 0.16);
+    }
+    @keyframes dsDropBounce {
+      0%   { transform: translateY(-30px) scale(0.76); opacity: 0.3; }
+      65%  { transform: translateY(5px) scale(1.06); opacity: 1; }
+      85%  { transform: translateY(-2px) scale(0.98); }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .ds-drop-in { animation: dsDropBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    @keyframes dsSpringSquash {
+      0%   { transform: scaleY(1); }
+      35%  { transform: scaleY(0.55); }
+      70%  { transform: scaleY(1.16); }
+      100% { transform: scaleY(1); }
+    }
+    .ds-spring-squash {
+      transform-origin: center bottom;
+      animation: dsSpringSquash 0.44s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes shakeWiggle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+    .wiggle { animation: shakeWiggle 0.38s ease-in-out; }
+
+    @keyframes ringExpand {
+      0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+    }
+    .ripple-ring {
+      position: absolute;
+      width: 34px; height: 34px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      pointer-events: none;
+      animation: ringExpand 0.55s ease-out forwards;
+    }
+
+    @keyframes popChip {
+      0% { transform: scale(0.3); opacity: 0; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-chip { animation: popChip 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Toast */
+    #doodle-toast {
+      transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 220ms ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden relative flex flex-col selection:bg-skyref/40 selection:text-ink">
+
+  <!-- ==================== AMBIENT FLAT CIRCLES (ZERO GRADIENTS) ==================== -->
+  <div class="ambient-circle w-[420px] h-[420px] -top-28 -left-28" style="background-color: #6BABCF;"></div>
+  <div class="ambient-circle w-[460px] h-[460px] top-1/3 -right-32" style="background-color: #8BA889;"></div>
+  <div class="ambient-circle w-[360px] h-[360px] -bottom-24 left-1/4" style="background-color: #6BABCF;"></div>
+
+  <!-- Full-Viewport Hand-Drawn Circle-Doodle SVG Background Pattern -->
+  <svg class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true">
+    <defs>
+      <pattern id="circle-doodle-bg" width="220" height="220" patternUnits="userSpaceOnUse">
+        <circle cx="44" cy="46" r="24" fill="none" stroke="#24343A" stroke-opacity="0.09" stroke-width="1.6" stroke-dasharray="5 4" />
+        <circle cx="46" cy="45" r="14" fill="none" stroke="#6BABCF" stroke-opacity="0.20" stroke-width="1.5" />
+        <circle cx="44" cy="46" r="3.5" fill="#8BA889" fill-opacity="0.22" />
+        <circle cx="158" cy="36" r="10" fill="none" stroke="#24343A" stroke-opacity="0.10" stroke-width="1.5" />
+        <circle cx="174" cy="48" r="6" fill="none" stroke="#8BA889" stroke-opacity="0.25" stroke-width="1.5" />
+        <circle cx="152" cy="54" r="3" fill="#6BABCF" fill-opacity="0.22" />
+        <path d="M 110 116 C 110 108, 122 108, 122 116 C 122 126, 104 126, 104 114 C 104 100, 128 100, 128 117 C 128 134, 96 134, 96 113"
+              fill="none" stroke="#24343A" stroke-opacity="0.09" stroke-width="1.5" stroke-linecap="round" />
+        <circle cx="48" cy="172" r="20" fill="none" stroke="#8BA889" stroke-opacity="0.22" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" />
+        <circle cx="68" cy="172" r="3.5" fill="#24343A" fill-opacity="0.12" />
+        <circle cx="176" cy="168" r="18" fill="none" stroke="#6BABCF" stroke-opacity="0.20" stroke-width="1.5" />
+        <circle cx="179" cy="166" r="18" fill="none" stroke="#24343A" stroke-opacity="0.09" stroke-width="1.3" stroke-dasharray="8 5" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#circle-doodle-bg)" />
+  </svg>
+
+  <!-- Mobile Inspector Backdrop -->
+  <div id="inspector-backdrop" onclick="toggleInspector(false)" class="fixed inset-0 bg-ink/20 backdrop-blur-sm z-40 hidden"></div>
+
+  <!-- Doodle Toast Notification -->
+  <div id="doodle-toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 -translate-y-4">
+    <div class="doodle-capsule px-4 py-1.5 bg-mutedteal text-ink font-display text-sm font-bold flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-floral border border-ink"></span>
+      <span id="doodle-toast-text">Copied!</span>
+    </div>
+  </div>
+
+  <!-- ==================== 5-ZONE WIDE STAGE-FIRST WORKSPACE SHELL ==================== -->
+  <div class="relative z-10 flex-1 flex flex-col w-full max-w-[1680px] mx-auto px-2.5 sm:px-4 py-2.5 gap-2.5 min-h-0">
+
+    <!-- ZONE 1: TOP FLOATING COMMAND HEADER (EXACTLY 3 BALANCED TABS) -->
+    <header class="doodle-capsule px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-full bg-floral border-2 border-ink flex items-center justify-center shadow-[2px_2px_0px_#24343A] shrink-0">
+          <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="12" stroke="#24343A" stroke-width="1.8" stroke-dasharray="4 3" />
+            <circle cx="16" cy="16" r="7.5" fill="#6BABCF" stroke="#24343A" stroke-width="1.8" />
+            <circle cx="16" cy="16" r="3" fill="#8BA889" stroke="#24343A" stroke-width="1.4" />
+            <circle cx="25" cy="8" r="2.2" fill="#D6856B" stroke="#24343A" stroke-width="1.2" />
+          </svg>
+        </div>
+        <div class="leading-none">
+          <h1 class="text-xl font-display font-bold text-ink">AlgoFlow</h1>
+          <span class="text-[10px] font-semibold text-ink/65">Circle Doodle DSA</span>
+        </div>
+      </div>
+
+      <!-- 3 Balanced Module Tabs -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5" aria-label="Modules">
+        <button id="tab-sorting" onclick="switchMode('sorting')"
+          class="doodle-btn px-4 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap bg-skyref text-ink">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="6" cy="15" r="2.6" fill="#F6F5EC"/>
+            <circle cx="12" cy="10" r="2.6" fill="#8BA889"/>
+            <circle cx="18" cy="6.5" r="2.6" fill="#F6F5EC"/>
+            <path stroke-linecap="round" d="M6 17.6v3M12 12.6v8M18 9.1v11.5"/>
+          </svg>
+          <span>Sorting</span>
+        </button>
+
+        <button id="tab-bst" onclick="switchMode('bst')"
+          class="doodle-btn px-4 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap bg-floral text-ink">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" d="M10.5 7.5Q7 11 6.5 14.5M13.5 7.5Q17 11 17.5 14.5"/>
+            <circle cx="12" cy="5.5" r="2.8" fill="#6BABCF"/>
+            <circle cx="6" cy="17.5" r="2.8" fill="#8BA889"/>
+            <circle cx="18" cy="17.5" r="2.8" fill="#F6F5EC"/>
+          </svg>
+          <span>BST Tree</span>
+        </button>
+
+        <button id="tab-ds" onclick="switchMode('ds')"
+          class="doodle-btn px-4 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5 whitespace-nowrap bg-floral text-ink">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="7" cy="7" r="2.6" fill="#6BABCF"/>
+            <circle cx="17" cy="7" r="2.6" fill="#8BA889"/>
+            <circle cx="7" cy="17" r="2.6" fill="#F6F5EC"/>
+            <circle cx="17" cy="17" r="2.6" fill="#D6856B"/>
+          </svg>
+          <span>Data Structures</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Sound, Shortcuts, Inspector -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="sound-btn" onclick="toggleSound()"
+          class="doodle-btn w-9 h-9 bg-floral flex items-center justify-center text-ink"
+          title="Toggle sound effects (Muted by default)">
+          <svg id="sound-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+            <path d="M22 9l-6 6M16 9l6 6"/>
+          </svg>
+        </button>
+        <button onclick="openShortcutsModal(true)"
+          class="doodle-btn w-9 h-9 bg-floral flex items-center justify-center font-display text-base font-bold text-ink"
+          title="Keyboard shortcuts (?)">?</button>
+        <button id="inspector-toggle-btn" onclick="toggleInspector()"
+          class="doodle-btn px-3 h-9 bg-mutedteal/70 text-ink text-xs font-bold flex items-center gap-1.5"
+          title="Toggle Inspector Drawer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="8.5" r="1.2" fill="currentColor"/>
+            <path stroke-linecap="round" d="M12 12v4.5"/>
+          </svg>
+          <span class="hidden sm:inline">Inspector</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ZONE 2: CONTEXTUAL ACTION RIBBON -->
+    <div id="action-ribbon" class="doodle-glass px-3 sm:px-4 py-2 flex flex-wrap items-center gap-2 shrink-0 min-h-[48px]"></div>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="flex-1 flex gap-2.5 sm:gap-3 min-h-0 relative">
+
+      <!-- ZONE 3: HERO VISUALIZATION CANVAS -->
+      <main id="hero-canvas" class="doodle-glass flex-1 flex flex-col justify-between p-3 sm:p-4 min-w-0 min-h-[430px] relative overflow-hidden">
+
+        <!-- Corner Circle Doodle Flourishes -->
+        <svg class="absolute top-2 left-2 w-10 h-10 pointer-events-none opacity-35" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="16" cy="16" r="12" stroke="#6BABCF" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <circle cx="16" cy="16" r="5" stroke="#24343A" stroke-width="1.4"/>
+        </svg>
+        <svg class="absolute bottom-2 right-2 w-12 h-12 pointer-events-none opacity-35" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="28" cy="28" r="14" stroke="#8BA889" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <circle cx="28" cy="28" r="7" stroke="#24343A" stroke-width="1.3"/>
+          <circle cx="14" cy="36" r="3" fill="#D6856B"/>
+        </svg>
+
+        <!-- Canvas Header: Live Narration + Glanceable Metrics -->
+        <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 pb-2 shrink-0">
+          <div id="narration-pill" class="doodle-pill px-3.5 py-1.5 flex items-center gap-2 max-w-full">
+            <span id="narration-dot" class="w-3 h-3 rounded-full border-2 border-ink bg-mutedteal shrink-0"></span>
+            <span id="narration-text" class="text-xs sm:text-[13px] font-semibold text-ink truncate">
+              Ready to visualize! Click Play or press Space.
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="doodle-pill px-2.5 py-1 text-xs flex items-center gap-1">
+              <span id="m1-label" class="text-ink/65 font-semibold">Comp:</span>
+              <span id="m1-val" class="font-display font-bold text-ink">0</span>
+            </div>
+            <div class="doodle-pill px-2.5 py-1 text-xs flex items-center gap-1">
+              <span id="m2-label" class="text-ink/65 font-semibold">Swaps:</span>
+              <span id="m2-val" class="font-display font-bold text-ink">0</span>
+            </div>
+            <div class="doodle-pill px-2.5 py-1 text-xs flex items-center gap-1 bg-mutedteal/35">
+              <span class="text-ink/70 font-semibold">Big-O:</span>
+              <span id="m-bigo" class="font-display font-bold text-ink">O(n²)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Central Interactive Visual Stage -->
+        <div class="relative z-10 flex-1 min-h-0 flex flex-col justify-center overflow-hidden">
+
+          <!-- STAGE: SORTING -->
+          <div id="stage-sorting" class="relative w-full h-full min-h-[300px]">
+            <svg id="sort-svg-overlay" class="absolute inset-0 w-full h-full pointer-events-none z-30"></svg>
+            <div id="sort-bars-layer" class="relative w-full h-full"></div>
+            <div id="sort-fx-layer" class="absolute inset-0 pointer-events-none z-40 overflow-hidden"></div>
+          </div>
+
+          <!-- STAGE: BST TREE -->
+          <div id="stage-bst" class="hidden relative w-full h-full min-h-[300px] flex-col">
+            <div class="relative flex-1 w-full min-h-[260px]">
+              <svg id="bst-svg" viewBox="0 0 900 440" preserveAspectRatio="xMidYMid meet" class="w-full h-full">
+                <g id="bst-edges-layer"></g>
+                <g id="bst-nodes-layer"></g>
+                <g id="bst-fx-layer"></g>
+              </svg>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1 shrink-0">
+              <div class="doodle-pill px-3 py-1 flex items-center gap-2 max-w-full overflow-x-auto no-scrollbar">
+                <span class="text-[11px] font-display font-bold text-ink/70 whitespace-nowrap">Output:</span>
+                <div id="bst-stage-output" class="flex items-center gap-1 min-h-[22px]">
+                  <span class="text-[11px] text-ink/55 whitespace-nowrap">Run a traversal...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STAGE: DATA STRUCTURES -->
+          <div id="stage-ds" class="hidden relative w-full h-full min-h-[300px] flex-col overflow-y-auto doodle-scroll">
+            <div id="ds-selector-view" class="w-full h-full flex flex-col justify-center py-2 px-1">
+              <div class="text-center mb-4">
+                <h2 class="text-2xl sm:text-3xl font-display font-bold text-ink">Choose a Data Structure</h2>
+                <p class="text-xs sm:text-sm font-semibold text-ink/70 mt-0.5">Learn and visualize data structures with matching physical animations &amp; C code</p>
+              </div>
+              <div id="ds-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 max-w-[1060px] mx-auto w-full px-1"></div>
+            </div>
+            <div id="ds-active-view" class="hidden w-full h-full flex-1 flex-col items-center justify-center relative min-h-[290px]">
+              <div id="ds-render-area" class="w-full h-full flex-1 flex flex-col items-center justify-center p-1 sm:p-2 relative"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Legend Strip -->
+        <div id="canvas-legend" class="relative z-20 flex flex-wrap items-center justify-center gap-1.5 pt-2 shrink-0"></div>
+      </main>
+
+      <!-- ZONE 4: COLLAPSIBLE RIGHT GLASS INSPECTOR DRAWER -->
+      <aside id="inspector-drawer"
+        class="doodle-glass fixed xl:static inset-y-2.5 right-2.5 z-50 w-[340px] sm:w-[420px] xl:w-[500px] 2xl:w-[540px] shrink-0 p-3.5 flex flex-col gap-2.5 overflow-y-auto doodle-scroll">
+        <div class="flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-display font-bold text-ink">Inspector</h2>
+            <span class="px-2 py-0.5 rounded-full bg-skyref/45 border-2 border-ink font-display text-[10px] font-bold">LIVE</span>
+          </div>
+          <button onclick="toggleInspector(false)" class="xl:hidden doodle-btn w-7 h-7 bg-floral flex items-center justify-center text-ink text-xs font-bold" aria-label="Close inspector">×</button>
+        </div>
+
+        <!-- Current Action Callout -->
+        <div class="doodle-card p-2.5">
+          <div class="text-[10px] font-display font-bold uppercase tracking-wider text-ink/65 mb-1 px-1">Current Action</div>
+          <div id="inspector-action" class="text-xs font-semibold text-ink px-1 leading-snug">Ready to step through!</div>
+        </div>
+
+        <!-- Complexity Badges -->
+        <div class="doodle-card p-2.5">
+          <div class="text-[10px] font-display font-bold uppercase tracking-wider text-ink/65 mb-1.5 px-1">Complexity</div>
+          <div id="complexity-grid" class="grid grid-cols-2 gap-1.5 text-center"></div>
+        </div>
+
+        <!-- Code Trace Card: show either Pseudo or C Code -->
+        <div class="doodle-card p-2.5 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1 p-0.5 rounded-full border-2 border-ink bg-floral">
+              <button id="code-tab-pseudo" onclick="setCodeView('pseudo')" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold transition-colors bg-skyref text-ink">Pseudo</button>
+              <button id="code-tab-c" onclick="setCodeView('c')" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold transition-colors text-ink/70 hover:text-ink">C Code</button>
+            </div>
+            <button onclick="copyCCode()" class="doodle-btn px-2.5 py-0.5 text-[10.5px] font-bold bg-mutedteal/80 text-ink flex items-center gap-1" title="Copy C implementation">
+              <span>Copy C</span>
+            </button>
+          </div>
+
+          <div id="inspector-pseudo-wrap" class="code-panel p-2 max-h-[320px] overflow-auto doodle-scroll">
+            <div class="text-[9.5px] font-display font-bold uppercase text-ink/55 px-1.5 pb-1">Pseudocode</div>
+            <div id="inspector-pseudo" class="space-y-0.5 text-[11px] leading-snug text-ink"></div>
+          </div>
+
+          <div id="inspector-c-wrap" class="hidden code-panel p-2 max-h-[320px] overflow-auto doodle-scroll">
+            <div class="text-[9.5px] font-display font-bold uppercase text-ink/55 px-1.5 pb-1">C Implementation</div>
+            <div id="inspector-c" class="space-y-0.5 font-code text-[10.5px] leading-snug text-ink whitespace-pre"></div>
+          </div>
+        </div>
+
+        <!-- BST Traversal Queue Strip -->
+        <div id="inspector-traversal-card" class="doodle-card p-2.5 hidden">
+          <div class="flex items-center justify-between mb-1.5 px-1">
+            <span class="text-[10px] font-display font-bold uppercase tracking-wider text-ink/65">Traversal Queue</span>
+            <span id="inspector-traversal-type" class="text-[10px] font-bold text-ink px-2 py-0.5 rounded-full bg-mutedteal/55 border border-ink">Ready</span>
+          </div>
+          <div id="inspector-traversal-list" class="flex flex-wrap gap-1.5 min-h-[24px]">
+            <span class="text-[11px] text-ink/55 px-1">Run In-Order, Pre-Order, or Post-Order.</span>
+          </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="doodle-card p-2.5 flex-1 min-h-[120px] flex flex-col">
+          <div class="flex items-center justify-between mb-1.5 px-1">
+            <span class="text-[10px] font-display font-bold uppercase tracking-wider text-ink/65">Activity Feed</span>
+            <button onclick="clearActivityFeed()" class="text-[10px] font-bold text-ink/60 hover:text-ink underline">Clear</button>
+          </div>
+          <div id="activity-feed" class="flex-1 space-y-1.5 overflow-y-auto doodle-scroll pr-0.5">
+            <div class="text-[11px] text-ink/55 px-1">No operations logged yet.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ZONE 5: CENTERED FLOATING BOTTOM PLAYBACK DOCK -->
+    <div class="flex justify-center shrink-0">
+      <div class="doodle-capsule px-3 sm:px-4 py-2 flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full max-w-[920px]">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-step-back" onclick="handleStepBack()" class="doodle-btn w-9 h-9 bg-floral flex items-center justify-center text-ink" title="Step Back (Left Arrow)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="5" y="6" width="2.5" height="12" rx="1.2"/>
+              <path d="M18.5 6.2v11.6L9.2 12l9.3-5.8z"/>
+            </svg>
+          </button>
+          <button id="btn-play-pause" onclick="handlePlayPause()" class="doodle-btn w-11 h-11 bg-skyref flex items-center justify-center text-ink" title="Play / Pause (Space)">
+            <svg id="play-icon" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.5v13l10.5-6.5L8 5.5z"/>
+            </svg>
+          </button>
+          <button id="btn-step-fwd" onclick="handleStepForward()" class="doodle-btn w-9 h-9 bg-floral flex items-center justify-center text-ink" title="Step Forward (Right Arrow)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M5.5 6.2v11.6L14.8 12 5.5 6.2z"/>
+              <rect x="16.5" y="6" width="2.5" height="12" rx="1.2"/>
+            </svg>
+          </button>
+          <button id="btn-reset" onclick="handleReset()" class="doodle-btn w-9 h-9 bg-floral flex items-center justify-center text-ink" title="Reset (R)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 12a7.5 7.5 0 1 1 2.2 5.3"/>
+              <path d="M4.5 7.5v4.5H9"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex-1 min-w-[160px] flex items-center gap-2 px-1">
+          <div id="scrubber-track" class="scrubber-track flex-1" title="Drag to scrub steps">
+            <div id="scrubber-fill" class="scrubber-fill" style="width: 0%;"></div>
+            <div id="scrubber-thumb" class="scrubber-thumb" style="left: 0%;"></div>
+          </div>
+          <span id="scrubber-label" class="font-display text-xs font-bold text-ink whitespace-nowrap min-w-[74px] text-right">
+            0 / 0
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input id="speed-slider" type="range" min="0" max="5" step="1" value="2" oninput="onSpeedChange()" class="doodle-slider w-20 sm:w-24" title="Animation Speed (0.25x–3x)" />
+          <span id="speed-badge" class="px-2 py-0.5 rounded-full bg-floral border-2 border-ink font-display text-xs font-bold text-ink min-w-[44px] text-center">1x</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEYBOARD SHORTCUTS MODAL -->
+  <div id="shortcuts-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/25 backdrop-blur-sm" onclick="if(event.target===this) openShortcutsModal(false)">
+    <div class="doodle-glass w-full max-w-sm p-5 relative">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-xl font-display font-bold text-ink">Keyboard Shortcuts</h3>
+        <button onclick="openShortcutsModal(false)" class="doodle-btn w-8 h-8 bg-floral font-bold text-ink">×</button>
+      </div>
+      <div class="space-y-2 text-xs font-semibold">
+        <div class="doodle-pill px-3 py-2 flex justify-between items-center">
+          <span>Play / Pause</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-skyref border-2 border-ink font-display">Space</span>
+        </div>
+        <div class="doodle-pill px-3 py-2 flex justify-between items-center">
+          <span>Step Forward</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-mutedteal/60 border-2 border-ink font-display">→</span>
+        </div>
+        <div class="doodle-pill px-3 py-2 flex justify-between items-center">
+          <span>Step Backward</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-mutedteal/60 border-2 border-ink font-display">←</span>
+        </div>
+        <div class="doodle-pill px-3 py-2 flex justify-between items-center">
+          <span>Reset Stage</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-coral/60 border-2 border-ink font-display">R</span>
+        </div>
+        <div class="doodle-pill px-3 py-2 flex justify-between items-center">
+          <span>Help / Close Modal</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-floral border-2 border-ink font-display">? / Esc</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       GLOBAL STATE, AUDIO SYNTH, SYNTAX HIGHLIGHTER & SHARED UTILITIES
+       ========================================================================= */
+    const SPEED_STEPS = [0.25, 0.5, 1, 1.5, 2, 3];
+    let speedMultiplier = 1;
+    let soundEnabled = false;
+    let audioCtx = null;
+
+    let activeMode = 'sorting'; // 'sorting' | 'bst' | 'ds'
+    let inspectorOpen = window.innerWidth >= 1280;
+    let codeViewMode = 'pseudo'; // 'pseudo' | 'c'
+    let currentCLines = [];
+    let currentPseudoLines = [];
+    let lastActivePseudoLine = -1;
+    let lastActiveCLine = -1;
+
+    let activityFeed = [];
+    let isPlaying = false;
+    let playTimer = null;
+    let animToken = 0;
+
+    function playSound(type = 'compare') {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        const map = {
+          compare: { freq: 340, end: 420, dur: 0.06, vol: 0.04, wave: 'sine' },
+          swap:    { freq: 240, end: 490, dur: 0.11, vol: 0.06, wave: 'triangle' },
+          insert:  { freq: 380, end: 560, dur: 0.12, vol: 0.06, wave: 'sine' },
+          delete:  { freq: 320, end: 165, dur: 0.14, vol: 0.06, wave: 'triangle' },
+          found:   { freq: 523, end: 784, dur: 0.22, vol: 0.07, wave: 'sine' },
+          error:   { freq: 190, end: 140, dur: 0.15, vol: 0.06, wave: 'sawtooth' },
+        };
+        const cfg = map[type] || map.compare;
+        osc.type = cfg.wave;
+        osc.frequency.setValueAtTime(cfg.freq, now);
+        osc.frequency.exponentialRampToValueAtTime(cfg.end, now + cfg.dur);
+        gain.gain.setValueAtTime(cfg.vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + cfg.dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + cfg.dur + 0.01);
+      } catch (_) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-btn');
+      const icon = document.getElementById('sound-icon');
+      if (soundEnabled) {
+        btn.classList.remove('bg-floral');
+        btn.classList.add('bg-mutedteal');
+        icon.innerHTML = '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>';
+        playSound('insert');
+      } else {
+        btn.classList.add('bg-floral');
+        btn.classList.remove('bg-mutedteal');
+        icon.innerHTML = '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>';
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('doodle-toast');
+      const txt = document.getElementById('doodle-toast-text');
+      if (!toast || !txt) return;
+      txt.textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 1700);
+    }
+
+    function onSpeedChange() {
+      const idx = parseInt(document.getElementById('speed-slider').value, 10);
+      speedMultiplier = SPEED_STEPS[idx] || 1;
+      document.getElementById('speed-badge').textContent = `${speedMultiplier}x`;
+    }
+    const dur = (baseMs) => Math.max(45, Math.round(baseMs / speedMultiplier));
+    function sleep(ms, token) {
+      return new Promise((resolve, reject) => {
+        setTimeout(() => {
+          if (token !== undefined && token !== animToken) reject(new Error('CANCELLED'));
+          else resolve();
+        }, ms);
+      });
+    }
+
+    function openShortcutsModal(open) {
+      const m = document.getElementById('shortcuts-modal');
+      m.classList.toggle('hidden', !open);
+      m.classList.toggle('flex', open);
+    }
+
+    function setNarration(text, dotColor = '#8BA889', wiggle = false) {
+      const el = document.getElementById('narration-text');
+      const dot = document.getElementById('narration-dot');
+      const pill = document.getElementById('narration-pill');
+      const insp = document.getElementById('inspector-action');
+      if (el) el.textContent = text;
+      if (insp) insp.textContent = text;
+      if (dot) dot.style.backgroundColor = dotColor;
+      if (wiggle && pill) {
+        pill.classList.remove('wiggle');
+        void pill.offsetWidth;
+        pill.classList.add('wiggle');
+      }
+    }
+
+    function setMetrics(l1, v1, l2, v2, bigO) {
+      document.getElementById('m1-label').textContent = l1;
+      document.getElementById('m1-val').textContent = v1;
+      document.getElementById('m2-label').textContent = l2;
+      document.getElementById('m2-val').textContent = v2;
+      document.getElementById('m-bigo').textContent = bigO;
+    }
+
+    function pushActivity(tag, text, color = '#6BABCF') {
+      const t = new Date().toLocaleTimeString([], { hour12: false, minute: '2-digit', second: '2-digit' });
+      activityFeed.unshift({ tag, text, color, t });
+      if (activityFeed.length > 10) activityFeed.pop();
+      renderActivityFeed();
+    }
+    function clearActivityFeed() {
+      activityFeed = [];
+      renderActivityFeed();
+    }
+    function renderActivityFeed() {
+      const el = document.getElementById('activity-feed');
+      if (!activityFeed.length) {
+        el.innerHTML = '<div class="text-[11px] text-ink/55 px-1">No operations logged yet.</div>';
+        return;
+      }
+      el.innerHTML = activityFeed.map(item => `
+        <div class="doodle-pill px-2.5 py-1 flex items-center gap-1.5 text-[10.5px] font-semibold pop-chip">
+          <span class="w-2 h-2 rounded-full border border-ink shrink-0" style="background-color:${item.color};"></span>
+          <span class="font-display font-bold text-ink shrink-0">${item.tag}</span>
+          <span class="text-ink/75 truncate flex-1">${item.text}</span>
+          <span class="text-[9px] text-ink/45 shrink-0">${item.t}</span>
+        </div>
+      `).join('');
+    }
+
+    /* Flat-palette C Syntax Highlighter (no gradients, no neon) */
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function highlightCLine(line) {
+      const raw = escapeHtml(line);
+      const commentIdx = raw.indexOf('//');
+      const codePart = commentIdx >= 0 ? raw.slice(0, commentIdx) : raw;
+      const commentPart = commentIdx >= 0 ? `<span class="c-cm">${raw.slice(commentIdx)}</span>` : '';
+      const highlighted = codePart
+        .replace(/(&quot;.*?&quot;|".*?")/g, '<span class="c-str">$1</span>')
+        .replace(/\b(int|void|struct|typedef|if|else|while|do|for|return|sizeof|NULL|malloc|free|break|continue|bool|true|false)\b/g, '<span class="c-kw">$1</span>')
+        .replace(/\b(\d+)\b/g, '<span class="c-num">$1</span>');
+      return highlighted + commentPart;
+    }
+
+    function setCodeView(mode) {
+      if (mode !== 'pseudo' && mode !== 'c') mode = 'pseudo';
+      codeViewMode = mode;
+      ['pseudo', 'c'].forEach(m => {
+        const b = document.getElementById(`code-tab-${m}`);
+        if (b) {
+          b.classList.toggle('bg-skyref', m === mode);
+          b.classList.toggle('text-ink', m === mode);
+          b.classList.toggle('text-ink/70', m !== mode);
+        }
+      });
+      document.getElementById('inspector-pseudo-wrap').classList.toggle('hidden', mode !== 'pseudo');
+      document.getElementById('inspector-c-wrap').classList.toggle('hidden', mode !== 'c');
+      renderInspectorCode(currentPseudoLines, currentCLines, lastActivePseudoLine, lastActiveCLine);
+    }
+
+    function renderInspectorCode(pseudoLines, cLines, activeLine = -1, activeCLine = -1) {
+      currentPseudoLines = pseudoLines || [];
+      currentCLines = cLines || [];
+      lastActivePseudoLine = activeLine;
+      lastActiveCLine = activeCLine;
+
+      const pEl = document.getElementById('inspector-pseudo');
+      const cEl = document.getElementById('inspector-c');
+      const pWrap = document.getElementById('inspector-pseudo-wrap');
+      const cWrap = document.getElementById('inspector-c-wrap');
+
+      if (pEl) {
+        pEl.innerHTML = currentPseudoLines.map((line, i) => {
+          const ln = i + 1;
+          const isAct = ln === activeLine;
+          return `<div class="code-line ${isAct ? 'active' : ''}" data-ln="${ln}">
+            <span class="code-dot"></span>
+            <span class="text-[9.5px] text-ink/45 w-4 text-right shrink-0 select-none">${ln}</span>
+            <span class="flex-1 whitespace-pre-wrap">${escapeHtml(line)}</span>
+          </div>`;
+        }).join('');
+        if (activeLine > 0 && pWrap && !pWrap.classList.contains('hidden')) {
+          const actEl = pEl.querySelector(`.code-line.active`);
+          if (actEl) pWrap.scrollTop = Math.max(0, actEl.offsetTop - pWrap.clientHeight / 2 + 12);
+        }
+      }
+
+      if (cEl) {
+        cEl.innerHTML = currentCLines.map((line, i) => {
+          const ln = i + 1;
+          const isAct = ln === activeCLine;
+          return `<div class="code-line ${isAct ? 'active' : ''}" data-cln="${ln}">
+            <span class="code-dot"></span>
+            <span class="text-[9.5px] text-ink/45 w-4 text-right shrink-0 select-none">${ln}</span>
+            <span class="flex-1">${highlightCLine(line)}</span>
+          </div>`;
+        }).join('');
+        if (activeCLine > 0 && cWrap && !cWrap.classList.contains('hidden')) {
+          const actEl = cEl.querySelector(`.code-line.active`);
+          if (actEl) cWrap.scrollTop = Math.max(0, actEl.offsetTop - cWrap.clientHeight / 2 + 12);
+        }
+      }
+    }
+
+    function copyCCode() {
+      const text = currentCLines.join('\n');
+      if (!text) { showToast('No C code to copy'); return; }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Copied C Code!');
+        playSound('found');
+      } catch (_) {
+        showToast('Copy failed');
+      }
+    }
+
+    function renderComplexity(obj) {
+      const el = document.getElementById('complexity-grid');
+      if (!el) return;
+      el.innerHTML = [
+        ['Best', obj.best, '#8BA889'],
+        ['Avg', obj.avg, '#6BABCF'],
+        ['Worst', obj.worst, '#D6856B'],
+        ['Space', obj.space, '#F6F5EC'],
+      ].map(([label, val, col]) => `
+        <div class="doodle-pill px-2 py-1 flex flex-col items-center justify-center" style="background-color: ${col}55;">
+          <span class="text-[9.5px] font-bold text-ink/70 uppercase">${label}</span>
+          <span class="font-display text-xs font-bold text-ink">${val}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderLegend(items) {
+      const el = document.getElementById('canvas-legend');
+      if (!el) return;
+      el.innerHTML = items.map(it => `
+        <div class="doodle-pill px-2.5 py-0.5 flex items-center gap-1.5 text-[11px] font-semibold">
+          <span class="w-2.5 h-2.5 rounded-full border-[1.5px] border-ink shrink-0" style="background-color:${it.color};"></span>
+          <span>${it.label}</span>
+        </div>
+      `).join('');
+    }
+
+    function updateScrubber(curr, total) {
+      const pct = total > 0 ? Math.min(100, Math.max(0, (curr / total) * 100)) : 0;
+      document.getElementById('scrubber-fill').style.width = `${pct}%`;
+      document.getElementById('scrubber-thumb').style.left = `${pct}%`;
+      document.getElementById('scrubber-label').textContent = `${curr} / ${total}`;
+    }
+
+    function updatePlayBtnUI() {
+      const icon = document.getElementById('play-icon');
+      icon.innerHTML = isPlaying
+        ? '<rect x="6" y="5" width="4" height="14" rx="2"/><rect x="14" y="5" width="4" height="14" rx="2"/>'
+        : '<path d="M8 5.5v13l10.5-6.5L8 5.5z"/>';
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      animToken++;
+      if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+      updatePlayBtnUI();
+    }
+
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      return el;
+    }
+
+    /* =========================================================================
+       INSPECTOR DRAWER & CODE MODE SWITCHER
+       ========================================================================= */
+    function applyInspectorLayout() {
+      const drawer = document.getElementById('inspector-drawer');
+      const backdrop = document.getElementById('inspector-backdrop');
+      const isWide = window.innerWidth >= 1280;
+      drawer.classList.toggle('hidden', !inspectorOpen);
+      drawer.classList.toggle('flex', inspectorOpen);
+      backdrop.classList.toggle('hidden', !inspectorOpen || isWide);
+    }
+
+    function toggleInspector(forceState) {
+      inspectorOpen = typeof forceState === 'boolean' ? forceState : !inspectorOpen;
+      applyInspectorLayout();
+      setTimeout(() => { if (activeMode === 'sorting') layoutSortBars(false); }, 240);
+    }
+
+    function switchMode(mode) {
+      stopPlayback();
+      activeMode = mode;
+      ['sorting', 'bst', 'ds'].forEach(m => {
+        const tab = document.getElementById(`tab-${m}`);
+        const stage = document.getElementById(`stage-${m}`);
+        const on = m === mode;
+        tab.classList.toggle('bg-skyref', on);
+        tab.classList.toggle('bg-floral', !on);
+        stage.classList.toggle('hidden', !on);
+        if (m !== 'sorting') stage.classList.toggle('flex', on);
+      });
+      document.getElementById('inspector-traversal-card').classList.toggle('hidden', mode !== 'bst');
+
+      if (mode === 'sorting') {
+        renderSortingRibbon();
+        renderLegend([
+          { color: '#F6F5EC', label: 'Unsorted' },
+          { color: '#6BABCF', label: 'Compare' },
+          { color: '#D6856B', label: 'Swap / Key' },
+          { color: '#24343A', label: 'Pivot' },
+          { color: '#8BA889', label: 'Sorted' },
+        ]);
+        renderComplexity(SORT_META[sortAlgo].cx);
+        applySortFrame(sortStepIdx, false);
+        layoutSortBars(false);
+      } else if (mode === 'bst') {
+        renderBstRibbon();
+        renderLegend([
+          { color: '#F6F5EC', label: 'Node' },
+          { color: '#6BABCF', label: 'Visiting' },
+          { color: '#8BA889', label: 'Found / Done' },
+          { color: '#D6856B', label: 'Delete / New' },
+        ]);
+        renderInspectorCode(BST_META.pseudo, BST_META.cCode, -1, -1);
+        renderComplexity(BST_META.cx);
+        if (!bstRoot) loadBstPreset('balanced');
+        else renderBstSvg(true);
+        updateBstMetrics();
+        updateScrubber(0, 0);
+      } else if (mode === 'ds') {
+        openDsMode();
+      }
+    }
+
+    /* =========================================================================
+       MODULE 1: SORTING VISUALIZER (PSEUDO + FULL C CODE)
+       ========================================================================= */
+    const SORT_META = {
+      bubble: {
+        name: 'Bubble Sort', bigO: 'O(n²)',
+        cx: { best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)' },
+        pseudo: [
+          'for i = 0 to n - 2:',
+          '  for j = 0 to n - i - 2:',
+          '    if arr[j] > arr[j + 1]:',
+          '      swap(arr[j], arr[j + 1])',
+          '  if no swaps: break',
+        ],
+        cCode: [
+          'void bubbleSort(int arr[], int n) {',
+          '  for (int i = 0; i < n - 1; i++) {',
+          '    int swapped = 0;',
+          '    for (int j = 0; j < n - i - 1; j++) {',
+          '      if (arr[j] > arr[j + 1]) {',
+          '        int tmp = arr[j]; arr[j] = arr[j + 1];',
+          '        arr[j + 1] = tmp; swapped = 1;',
+          '      }',
+          '    }',
+          '    if (!swapped) break;',
+          '  }',
+          '}',
+        ],
+      },
+      selection: {
+        name: 'Selection Sort', bigO: 'O(n²)',
+        cx: { best: 'O(n²)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)' },
+        pseudo: [
+          'for i = 0 to n - 2:',
+          '  minIdx = i',
+          '  for j = i + 1 to n - 1:',
+          '    if arr[j] < arr[minIdx]: minIdx = j',
+          '  swap(arr[i], arr[minIdx])',
+        ],
+        cCode: [
+          'void selectionSort(int arr[], int n) {',
+          '  for (int i = 0; i < n - 1; i++) {',
+          '    int minIdx = i;',
+          '    for (int j = i + 1; j < n; j++) {',
+          '      if (arr[j] < arr[minIdx])',
+          '        minIdx = j;',
+          '    }',
+          '    int tmp = arr[i]; arr[i] = arr[minIdx];',
+          '    arr[minIdx] = tmp;',
+          '  }',
+          '}',
+        ],
+      },
+      insertion: {
+        name: 'Insertion Sort', bigO: 'O(n²)',
+        cx: { best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)' },
+        pseudo: [
+          'for i = 1 to n - 1:',
+          '  key = arr[i]; j = i - 1',
+          '  while j >= 0 and arr[j] > key:',
+          '    arr[j + 1] = arr[j]; j--',
+          '  arr[j + 1] = key',
+        ],
+        cCode: [
+          'void insertionSort(int arr[], int n) {',
+          '  for (int i = 1; i < n; i++) {',
+          '    int key = arr[i], j = i - 1;',
+          '    while (j >= 0 && arr[j] > key) {',
+          '      arr[j + 1] = arr[j];',
+          '      j--;',
+          '    }',
+          '    arr[j + 1] = key;',
+          '  }',
+          '}',
+        ],
+      },
+      merge: {
+        name: 'Merge Sort', bigO: 'O(n log n)',
+        cx: { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)', space: 'O(n)' },
+        pseudo: [
+          'mergeSort(l, r): if l >= r return',
+          'mid = (l + r) / 2',
+          'mergeSort(l, mid); mergeSort(mid+1, r)',
+          'compare left[li] vs right[ri]',
+          'write smaller into arr[k++]',
+        ],
+        cCode: [
+          'void merge(int arr[], int l, int m, int r) {',
+          '  int n1 = m - l + 1, n2 = r - m;',
+          '  int L[n1], R[n2], i = 0, j = 0, k = l;',
+          '  while (i < n1 && j < n2) {',
+          '    if (L[i] <= R[j]) arr[k++] = L[i++];',
+          '    else arr[k++] = R[j++];',
+          '  }',
+          '  while (i < n1) arr[k++] = L[i++];',
+          '  while (j < n2) arr[k++] = R[j++];',
+          '}',
+          'void mergeSort(int arr[], int l, int r) {',
+          '  if (l < r) { int m = (l + r) / 2; ... }',
+          '}',
+        ],
+      },
+      quick: {
+        name: 'Quick Sort', bigO: 'O(n log n)',
+        cx: { best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n²)', space: 'O(log n)' },
+        pseudo: [
+          'quickSort(lo, hi): if lo >= hi return',
+          'pivot = arr[hi]; i = lo',
+          'for j = lo to hi - 1:',
+          '  if arr[j] <= pivot: swap(i++, j)',
+          'swap(i, hi); recurse left & right',
+        ],
+        cCode: [
+          'int partition(int arr[], int lo, int hi) {',
+          '  int pivot = arr[hi], i = lo;',
+          '  for (int j = lo; j < hi; j++) {',
+          '    if (arr[j] <= pivot) {',
+          '      int t = arr[i]; arr[i] = arr[j]; arr[j] = t;',
+          '      i++;',
+          '    }',
+          '  }',
+          '  int t = arr[i]; arr[i] = arr[hi]; arr[hi] = t;',
+          '  return i;',
+          '}',
+          'void quickSort(int arr[], int lo, int hi) {',
+          '  if (lo < hi) { int p = partition(...); }',
+          '}',
+        ],
+      },
+    };
+
+    let sortAlgo = 'bubble';
+    let sortSize = 11;
+    let sortItems = [];
+    let sortFrames = [];
+    let sortStepIdx = 0;
+    let sortNextId = 1;
+    const sortBarEls = new Map();
+
+    function renderSortingRibbon() {
+      const r = document.getElementById('action-ribbon');
+      if (!r) return;
+      r.innerHTML = `
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          ${Object.entries(SORT_META).map(([id, m]) => `
+            <button onclick="selectSortAlgo('${id}')" class="doodle-btn px-2.5 py-1 text-[11px] sm:text-xs font-bold whitespace-nowrap ${sortAlgo===id?'bg-skyref':'bg-floral'}">${m.name.replace(' Sort','')}</button>
+          `).join('')}
+        </div>
+        <div class="h-5 w-[1.5px] bg-ink/20 hidden sm:block"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] font-bold text-ink/70">Size</span>
+          <input id="sort-size-slider" type="range" min="5" max="20" step="1" value="${sortSize}" oninput="sortChangeSize(this.value)" class="doodle-slider w-16 sm:w-20" />
+          <span id="sort-size-badge" class="px-2 py-0.5 rounded-full bg-floral border-2 border-ink font-display text-[11px] font-bold min-w-[26px] text-center">${sortSize}</span>
+        </div>
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <button onclick="loadSortPreset('random')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Shuffle</button>
+          <button onclick="loadSortPreset('nearly')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Almost Sorted</button>
+          <button onclick="loadSortPreset('reversed')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Reversed</button>
+        </div>
+        <div class="flex items-center gap-1 ml-auto">
+          <input id="sort-insert-input" type="number" min="5" max="99" placeholder="Val" class="w-14 bg-floral border-2 border-ink rounded-full px-2 py-1 text-xs font-bold text-ink placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-skyref" />
+          <button onclick="sortInsertValue()" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-mutedteal whitespace-nowrap">+ Insert Value</button>
+        </div>
+      `;
+    }
+
+    function selectSortAlgo(algo) {
+      stopPlayback();
+      sortAlgo = algo;
+      sortGenerateFrames();
+      renderSortingRibbon();
+      renderComplexity(SORT_META[sortAlgo].cx);
+      applySortFrame(0, false);
+      pushActivity('ALGO', SORT_META[algo].name, '#6BABCF');
+    }
+
+    function sortChangeSize(val) {
+      stopPlayback();
+      sortSize = Math.max(5, Math.min(20, parseInt(val, 10) || 11));
+      const b = document.getElementById('sort-size-badge');
+      if (b) b.textContent = sortSize;
+      loadSortPreset('random');
+    }
+
+    function loadSortPreset(preset = 'random') {
+      stopPlayback();
+      const vals = [];
+      for (let i = 0; i < sortSize; i++) {
+        if (preset === 'reversed') vals.push(Math.round(92 - i * (76 / Math.max(1, sortSize - 1))));
+        else if (preset === 'nearly') vals.push(Math.round(16 + i * (74 / Math.max(1, sortSize - 1))));
+        else vals.push(Math.floor(Math.random() * 82) + 12);
+      }
+      if (preset === 'nearly' && vals.length >= 4) {
+        const s = Math.max(1, Math.floor(vals.length / 4));
+        for (let k = 0; k < s; k++) {
+          const a = Math.floor(Math.random() * (vals.length - 1));
+          [vals[a], vals[a + 1]] = [vals[a + 1], vals[a]];
+        }
+      }
+      sortItems = vals.map(v => ({ id: sortNextId++, val: v }));
+      sortBarEls.clear();
+      document.getElementById('sort-bars-layer').innerHTML = '';
+      document.getElementById('sort-fx-layer').innerHTML = '';
+      sortGenerateFrames();
+      applySortFrame(0, false);
+      if (activeMode === 'sorting') {
+        layoutSortBars(false);
+        pushActivity('DATA', `${preset} (${sortItems.length})`, '#8BA889');
+      }
+    }
+
+    function sortInsertValue() {
+      stopPlayback();
+      if (sortItems.length >= 20) {
+        setNarration('Max 20 bars reached for clean layout.', '#D6856B', true);
+        playSound('error');
+        return;
+      }
+      const inp = document.getElementById('sort-insert-input');
+      let v = inp ? parseInt(inp.value, 10) : NaN;
+      if (isNaN(v)) v = Math.floor(Math.random() * 80) + 14;
+      v = Math.max(5, Math.min(99, v));
+      if (inp) inp.value = '';
+      const item = { id: sortNextId++, val: v };
+      sortItems.push(item);
+      sortSize = sortItems.length;
+      const sl = document.getElementById('sort-size-slider');
+      const bg = document.getElementById('sort-size-badge');
+      if (sl) sl.value = sortSize;
+      if (bg) bg.textContent = sortSize;
+      sortGenerateFrames();
+      applySortFrame(0, false);
+      playSound('insert');
+      pushActivity('INS', `Inserted ${v}`, '#8BA889');
+      setNarration(`Inserted ${v}! Ready to run ${SORT_META[sortAlgo].name}.`, '#8BA889');
+    }
+
+    function sortGenerateFrames() {
+      const arr = sortItems.map(it => ({ id: it.id, val: it.val }));
+      const frames = [];
+      let comps = 0, swaps = 0;
+      const sortedSet = new Set();
+      const snap = (e = {}) => frames.push({
+        arr: arr.map(it => ({ id: it.id, val: it.val })),
+        comparing: e.comparing || [],
+        swapping: e.swapping || [],
+        holding: e.holding ?? null,
+        pivot: e.pivot ?? null,
+        sorted: Array.from(sortedSet),
+        range: e.range || null,
+        comps, swaps,
+        line: e.line ?? -1,
+        cLine: e.cLine ?? -1,
+        text: e.text || '',
+        dot: e.dot || '#8BA889',
+        sound: e.sound || null,
+        done: !!e.done,
+      });
+
+      const n = arr.length;
+      snap({ text: `Loaded ${n} items for ${SORT_META[sortAlgo].name}. Press Play!`, dot: '#6BABCF', line: 1, cLine: 1 });
+
+      if (sortAlgo === 'bubble') {
+        for (let i = 0; i < n - 1; i++) {
+          let swappedInPass = false;
+          for (let j = 0; j < n - 1 - i; j++) {
+            comps++;
+            snap({ comparing: [j, j + 1], line: 3, cLine: 5, text: `Compare [${j}] ${arr[j].val} vs [${j + 1}] ${arr[j + 1].val}`, dot: '#6BABCF', sound: 'compare' });
+            if (arr[j].val > arr[j + 1].val) {
+              [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+              swaps++; swappedInPass = true;
+              snap({ swapping: [j, j + 1], line: 4, cLine: 6, text: `Swap ${arr[j + 1].val} ↔ ${arr[j].val}`, dot: '#D6856B', sound: 'swap' });
+            }
+          }
+          sortedSet.add(n - 1 - i);
+          if (!swappedInPass) {
+            for (let k = 0; k < n - 1 - i; k++) sortedSet.add(k);
+            snap({ line: 5, cLine: 10, text: 'No swaps in pass — early exit!', dot: '#8BA889' });
+            break;
+          }
+        }
+      } else if (sortAlgo === 'selection') {
+        for (let i = 0; i < n - 1; i++) {
+          let minIdx = i;
+          snap({ holding: minIdx, line: 2, cLine: 3, text: `Start pass ${i + 1}: min = ${arr[minIdx].val}`, dot: '#D6856B' });
+          for (let j = i + 1; j < n; j++) {
+            comps++;
+            snap({ comparing: [minIdx, j], holding: minIdx, line: 4, cLine: 5, text: `Compare ${arr[j].val} vs min ${arr[minIdx].val}`, dot: '#6BABCF', sound: 'compare' });
+            if (arr[j].val < arr[minIdx].val) {
+              minIdx = j;
+              snap({ holding: minIdx, line: 4, cLine: 6, text: `New min: ${arr[minIdx].val} at [${minIdx}]`, dot: '#D6856B' });
+            }
+          }
+          if (minIdx !== i) {
+            [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
+            swaps++;
+            snap({ swapping: [i, minIdx], line: 5, cLine: 8, text: `Swap min ${arr[i].val} into [${i}]`, dot: '#D6856B', sound: 'swap' });
+          }
+          sortedSet.add(i);
+        }
+      } else if (sortAlgo === 'insertion') {
+        sortedSet.add(0);
+        for (let i = 1; i < n; i++) {
+          let j = i;
+          snap({ holding: j, line: 2, cLine: 3, text: `Lift key ${arr[j].val} from [${j}]`, dot: '#D6856B' });
+          while (j > 0) {
+            comps++;
+            snap({ comparing: [j - 1, j], holding: j, line: 3, cLine: 4, text: `Compare ${arr[j - 1].val} > key ${arr[j].val}?`, dot: '#6BABCF', sound: 'compare' });
+            if (arr[j - 1].val > arr[j].val) {
+              [arr[j - 1], arr[j]] = [arr[j], arr[j - 1]];
+              swaps++;
+              snap({ swapping: [j - 1, j], holding: j - 1, line: 4, cLine: 5, text: `Shift ${arr[j].val} right`, dot: '#D6856B', sound: 'swap' });
+              j--;
+            } else break;
+          }
+          sortedSet.add(i);
+          snap({ holding: j, line: 5, cLine: 8, text: `Drop key ${arr[j].val} at [${j}]`, dot: '#8BA889', sound: 'insert' });
+        }
+      } else if (sortAlgo === 'merge') {
+        const ms = (l, r) => {
+          if (l >= r) return;
+          const m = Math.floor((l + r) / 2);
+          ms(l, m); ms(m + 1, r);
+          const L = arr.slice(l, m + 1), R = arr.slice(m + 1, r + 1);
+          let li = 0, ri = 0, k = l;
+          while (li < L.length && ri < R.length) {
+            comps++;
+            const iL = arr.findIndex(x => x.id === L[li].id);
+            const iR = arr.findIndex(x => x.id === R[ri].id);
+            snap({ comparing: [iL, iR], range: [l, r], line: 4, cLine: 5, text: `Merge [${l}..${r}]: ${L[li].val} vs ${R[ri].val}`, dot: '#6BABCF', sound: 'compare' });
+            const pick = L[li].val <= R[ri].val ? L[li++] : R[ri++];
+            const ci = arr.findIndex(x => x.id === pick.id);
+            if (ci !== k) { const [mv] = arr.splice(ci, 1); arr.splice(k, 0, mv); swaps++; }
+            snap({ holding: k, range: [l, r], line: 5, cLine: 5, text: `Place ${pick.val} at [${k}]`, dot: '#8BA889', sound: 'insert' });
+            k++;
+          }
+          while (li < L.length) {
+            const pick = L[li++];
+            const ci = arr.findIndex(x => x.id === pick.id);
+            if (ci !== k) { const [mv] = arr.splice(ci, 1); arr.splice(k, 0, mv); swaps++; }
+            k++;
+          }
+          while (ri < R.length) {
+            const pick = R[ri++];
+            const ci = arr.findIndex(x => x.id === pick.id);
+            if (ci !== k) { const [mv] = arr.splice(ci, 1); arr.splice(k, 0, mv); swaps++; }
+            k++;
+          }
+        };
+        ms(0, n - 1);
+      } else if (sortAlgo === 'quick') {
+        const qs = (lo, hi) => {
+          if (lo > hi) return;
+          if (lo === hi) { sortedSet.add(lo); return; }
+          snap({ pivot: hi, range: [lo, hi], line: 2, cLine: 2, text: `Partition [${lo}..${hi}] pivot = ${arr[hi].val}`, dot: '#24343A' });
+          let i = lo;
+          for (let j = lo; j < hi; j++) {
+            comps++;
+            snap({ comparing: [j, hi], pivot: hi, range: [lo, hi], line: 4, cLine: 4, text: `Compare ${arr[j].val} <= pivot ${arr[hi].val}?`, dot: '#6BABCF', sound: 'compare' });
+            if (arr[j].val <= arr[hi].val) {
+              if (i !== j) {
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+                swaps++;
+                snap({ swapping: [i, j], pivot: hi, range: [lo, hi], line: 4, cLine: 5, text: `Swap ${arr[j].val} ↔ ${arr[i].val}`, dot: '#D6856B', sound: 'swap' });
+              }
+              i++;
+            }
+          }
+          if (i !== hi) {
+            [arr[i], arr[hi]] = [arr[hi], arr[i]];
+            swaps++;
+            snap({ swapping: [i, hi], pivot: i, range: [lo, hi], line: 5, cLine: 9, text: `Pivot ${arr[i].val} locked at [${i}]`, dot: '#D6856B', sound: 'swap' });
+          }
+          sortedSet.add(i);
+          qs(lo, i - 1); qs(i + 1, hi);
+        };
+        qs(0, n - 1);
+      }
+
+      for (let i = 0; i < n; i++) sortedSet.add(i);
+      snap({ line: -1, cLine: -1, text: `${SORT_META[sortAlgo].name} complete! (${comps} comp, ${swaps} moves)`, dot: '#8BA889', sound: 'found', done: true });
+      sortFrames = frames;
+      sortStepIdx = 0;
+    }
+
+    function applySortFrame(idx, animate = false) {
+      if (!sortFrames.length) return;
+      idx = Math.max(0, Math.min(sortFrames.length - 1, idx));
+      sortStepIdx = idx;
+      const frame = sortFrames[idx];
+      const layer = document.getElementById('sort-bars-layer');
+      if (layer) {
+        const ids = new Set(frame.arr.map(x => x.id));
+        for (const [id, el] of sortBarEls.entries()) {
+          if (!ids.has(id)) { el.remove(); sortBarEls.delete(id); }
+        }
+        const sSet = new Set(frame.sorted);
+        frame.arr.forEach((it, i) => {
+          let el = sortBarEls.get(it.id);
+          if (!el) {
+            el = document.createElement('div');
+            el.className = 'sort-bar';
+            const cap = document.createElement('div');
+            cap.className = 'bar-cap';
+            el.appendChild(cap);
+            layer.appendChild(el);
+            sortBarEls.set(it.id, el);
+          }
+          el.firstChild.textContent = it.val;
+          el.classList.toggle('comparing', frame.comparing.includes(i));
+          el.classList.toggle('swapping', frame.swapping.includes(i));
+          el.classList.toggle('holding', frame.holding === i);
+          el.classList.toggle('pivot', frame.pivot === i);
+          el.classList.toggle('sorted', sSet.has(i));
+        });
+      }
+      layoutSortBars(animate, frame);
+      if (activeMode === 'sorting') {
+        setMetrics('Comp:', frame.comps, 'Swaps:', frame.swaps, SORT_META[sortAlgo].bigO);
+        setNarration(frame.text, frame.dot);
+        renderInspectorCode(SORT_META[sortAlgo].pseudo, SORT_META[sortAlgo].cCode, frame.line, frame.cLine);
+        updateScrubber(idx, Math.max(0, sortFrames.length - 1));
+      }
+      if (animate && frame.sound) playSound(frame.sound);
+      if (animate && frame.done) spawnSortConfetti();
+    }
+
+    function layoutSortBars(animate = false, frameOverride = null) {
+      const layer = document.getElementById('sort-bars-layer');
+      const overlay = document.getElementById('sort-svg-overlay');
+      const frame = frameOverride || sortFrames[sortStepIdx];
+      if (!layer || !overlay || !frame || !frame.arr.length) {
+        if (overlay) overlay.innerHTML = '';
+        return;
+      }
+      const w = layer.clientWidth, h = layer.clientHeight;
+      if (w < 40 || h < 60) return;
+
+      const n = frame.arr.length;
+      const padX = Math.max(12, Math.min(28, w * 0.03));
+      const gap = Math.max(4, Math.min(12, Math.floor(w / (n * 9))));
+      const barW = Math.max(14, Math.min(54, Math.floor((w - padX * 2 - gap * (n - 1)) / n)));
+      const totalW = barW * n + gap * (n - 1);
+      const startX = (w - totalW) / 2;
+      const maxVal = Math.max(...frame.arr.map(x => x.val), 1);
+      const maxBarH = Math.max(80, h - 104);
+      const trans = animate
+        ? `transform ${dur(250)}ms cubic-bezier(0.34,1.56,0.64,1), height ${dur(200)}ms ease, background-color 140ms ease`
+        : 'none';
+
+      const pos = [];
+      frame.arr.forEach((it, i) => {
+        const el = sortBarEls.get(it.id);
+        if (!el) return;
+        const x = startX + i * (barW + gap);
+        const bh = Math.max(24, Math.round((it.val / maxVal) * maxBarH));
+        const dy = frame.holding === i ? -20 : (frame.swapping.includes(i) ? -10 : (frame.comparing.includes(i) ? -4 : 0));
+        el.style.transition = trans;
+        el.style.width = `${barW}px`;
+        el.style.height = `${bh}px`;
+        el.style.transform = `translateX(${x}px) translateY(${dy}px)`;
+        pos.push({ cx: x + barW / 2, topY: h - 24 - bh + dy, x });
+      });
+
+      overlay.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      overlay.innerHTML = '';
+
+      if (frame.range && pos[frame.range[0]] && pos[frame.range[1]]) {
+        const x1 = pos[frame.range[0]].x - 4, x2 = pos[frame.range[1]].x + barW + 4, by = h - 10;
+        overlay.appendChild(svgEl('path', { d: `M ${x1} ${by-6} L ${x1} ${by} L ${x2} ${by} L ${x2} ${by-6}`, fill: 'none', stroke: '#24343A', 'stroke-width': 2, 'stroke-dasharray': '4 3', 'stroke-linecap': 'round' }));
+      }
+      if (frame.pivot !== null && pos[frame.pivot]) {
+        const p = pos[frame.pivot], cy = Math.max(18, p.topY - 32);
+        const g = svgEl('g', { transform: `translate(${p.cx - 12},${cy - 10})` });
+        g.appendChild(svgEl('path', { d: 'M2 14 L5 4 L12 10 L19 4 L22 14 Z', fill: '#D6856B', stroke: '#24343A', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+        overlay.appendChild(g);
+      }
+      if (frame.comparing.length === 2 && pos[frame.comparing[0]] && pos[frame.comparing[1]]) {
+        const [i, j] = frame.comparing, p1 = pos[i], p2 = pos[j];
+        const y1 = p1.topY - 20, y2 = p2.topY - 20, mx = (p1.cx + p2.cx) / 2;
+        const cy = Math.max(14, Math.min(y1, y2) - Math.min(64, 28 + Math.abs(p2.cx - p1.cx) * 0.14));
+        overlay.appendChild(svgEl('path', { d: `M ${p1.cx} ${y1} Q ${mx} ${cy} ${p2.cx} ${y2}`, fill: 'none', stroke: '#6BABCF', 'stroke-width': 2.5, 'stroke-dasharray': '6 4' }));
+        const ay = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
+        overlay.appendChild(svgEl('circle', { cx: mx, cy: ay, r: 12, fill: '#F6F5EC', stroke: '#24343A', 'stroke-width': 2 }));
+        const t = svgEl('text', { x: mx, y: ay + 4, 'text-anchor': 'middle', 'font-family': 'Itim, cursive', 'font-size': 13, 'font-weight': 700, fill: '#24343A' });
+        t.textContent = frame.arr[i].val < frame.arr[j].val ? '<' : (frame.arr[i].val > frame.arr[j].val ? '>' : '=');
+        overlay.appendChild(t);
+      }
+      if (frame.swapping.length === 2 && pos[frame.swapping[0]] && pos[frame.swapping[1]]) {
+        const [i, j] = frame.swapping, p1 = pos[i], p2 = pos[j];
+        const y1 = p1.topY - 22, y2 = p2.topY - 22, mx = (p1.cx + p2.cx) / 2;
+        const cy = Math.max(10, Math.min(y1, y2) - Math.min(68, 30 + Math.abs(p2.cx - p1.cx) * 0.16));
+        overlay.appendChild(svgEl('path', { d: `M ${p1.cx} ${y1} Q ${mx} ${cy} ${p2.cx} ${y2}`, fill: 'none', stroke: '#D6856B', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+      }
+    }
+
+    function spawnSortConfetti() {
+      const fx = document.getElementById('sort-fx-layer');
+      if (!fx) return;
+      const cols = ['#6BABCF', '#8BA889', '#D6856B', '#24343A'];
+      const w = fx.clientWidth || 600, h = fx.clientHeight || 300;
+      for (let i = 0; i < 16; i++) {
+        const d = document.createElement('div');
+        const sz = 8 + Math.floor(Math.random() * 8);
+        Object.assign(d.style, {
+          position: 'absolute', width: `${sz}px`, height: `${sz}px`, borderRadius: '999px',
+          border: '1.5px solid #24343A', backgroundColor: cols[i % cols.length],
+          left: `${w * 0.12 + Math.random() * w * 0.76}px`, top: `${h * 0.35 + Math.random() * 35}px`,
+          transition: 'transform 700ms cubic-bezier(0.22,1,0.36,1), opacity 700ms ease',
+        });
+        fx.appendChild(d);
+        requestAnimationFrame(() => {
+          d.style.transform = `translate(${(Math.random() - 0.5) * 90}px, ${-45 - Math.random() * 80}px) scale(0.35)`;
+          d.style.opacity = '0';
+        });
+        setTimeout(() => d.remove(), 750);
+      }
+    }
+
+    /* =========================================================================
+       MODULE 2: BINARY SEARCH TREE (PSEUDO + FULL C CODE)
+       ========================================================================= */
+    const BST_META = {
+      bigO: 'O(log n)',
+      cx: { best: 'O(log n)', avg: 'O(log n)', worst: 'O(n)', space: 'O(n)' },
+      pseudo: [
+        'if node == NULL: return Node(val)',
+        'if val < node.val: go LEFT',
+        'else if val > node.val: go RIGHT',
+        'else: MATCH / delete via successor',
+        'traverse: visit node & recurse',
+      ],
+      cCode: [
+        'struct BSTNode { int val; struct BSTNode *l, *r; };',
+        'struct BSTNode* insert(struct BSTNode* root, int v) {',
+        '  if (!root) return newNode(v);',
+        '  if (v < root->val) root->l = insert(root->l, v);',
+        '  else if (v > root->val) root->r = insert(root->r, v);',
+        '  return root;',
+        '}',
+        'struct BSTNode* deleteNode(struct BSTNode* r, int v) {',
+        '  if (!r) return NULL;',
+        '  if (v < r->val) r->l = deleteNode(r->l, v);',
+        '  else if (v > r->val) r->r = deleteNode(r->r, v);',
+        '  else { // 0, 1, or 2-child inorder successor',
+        '    struct BSTNode* s = minValueNode(r->r);',
+        '    r->val = s->val; r->r = deleteNode(r->r, s->val);',
+        '  }',
+        '  return r;',
+        '}',
+        'void inorder(struct BSTNode* r) {',
+        '  if (!r) return;',
+        '  inorder(r->l); printf("%d ", r->val); inorder(r->r);',
+        '}',
+      ],
+    };
+
+    let bstRoot = null, bstNextId = 1, bstHighlights = {}, bstBadges = {};
+
+    function renderBstRibbon() {
+      const r = document.getElementById('action-ribbon');
+      if (!r) return;
+      r.innerHTML = `
+        <div class="flex items-center gap-1.5">
+          <input id="bst-val-input" type="number" min="0" max="999" placeholder="Val" class="w-16 bg-floral border-2 border-ink rounded-full px-2.5 py-1 text-xs font-bold text-ink placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-skyref" />
+          <button onclick="bstInsertFromInput()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-mutedteal">Insert</button>
+          <button onclick="bstSearchFromInput()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-skyref">Search</button>
+          <button onclick="bstDeleteFromInput()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-coral">Delete</button>
+        </div>
+        <div class="h-5 w-[1.5px] bg-ink/20 hidden sm:block"></div>
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <button onclick="bstAnimateTraversal('inorder')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">In-Order</button>
+          <button onclick="bstAnimateTraversal('preorder')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Pre-Order</button>
+          <button onclick="bstAnimateTraversal('postorder')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Post-Order</button>
+        </div>
+        <div class="flex items-center gap-1 ml-auto overflow-x-auto no-scrollbar">
+          <button onclick="loadBstPreset('balanced')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Balanced</button>
+          <button onclick="loadBstPreset('random')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Random</button>
+          <button onclick="bstClear()" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/45 whitespace-nowrap">Clear</button>
+        </div>
+      `;
+    }
+
+    function bstReadVal(fallback = false) {
+      const el = document.getElementById('bst-val-input');
+      const v = el ? parseInt(el.value, 10) : NaN;
+      if (!isNaN(v) && v >= 0 && v <= 999) { if (el) el.value = ''; return v; }
+      return fallback ? Math.floor(Math.random() * 89) + 10 : null;
+    }
+
+    function bstInsertRaw(root, val) {
+      if (!root) return { id: bstNextId++, val, left: null, right: null };
+      if (val < root.val) root.left = bstInsertRaw(root.left, val);
+      else if (val > root.val) root.right = bstInsertRaw(root.right, val);
+      return root;
+    }
+
+    function loadBstPreset(preset = 'balanced') {
+      stopPlayback();
+      bstRoot = null; bstHighlights = {}; bstBadges = {};
+      let vals = [50, 30, 70, 20, 40, 60, 80];
+      if (preset === 'random') {
+        const s = new Set();
+        while (s.size < 7) s.add(Math.floor(Math.random() * 85) + 10);
+        vals = Array.from(s);
+      }
+      vals.forEach(v => { bstRoot = bstInsertRaw(bstRoot, v); });
+      clearBstTraversalUI();
+      renderBstSvg(true);
+      updateBstMetrics();
+      setNarration(`Loaded ${preset} BST (${vals.length} nodes).`, '#8BA889');
+      pushActivity('TREE', `Loaded ${preset} BST`, '#8BA889');
+    }
+
+    function bstClear() {
+      stopPlayback();
+      bstRoot = null; bstHighlights = {}; bstBadges = {};
+      clearBstTraversalUI();
+      renderBstSvg(true);
+      updateBstMetrics();
+      setNarration('Cleared BST.', '#D6856B');
+    }
+
+    function bstStats(n) {
+      if (!n) return { count: 0, height: 0 };
+      const l = bstStats(n.left), r = bstStats(n.right);
+      return { count: 1 + l.count + r.count, height: 1 + Math.max(l.height, r.height) };
+    }
+    function updateBstMetrics() {
+      const { count, height } = bstStats(bstRoot);
+      if (activeMode === 'bst') setMetrics('Nodes:', count, 'Height:', height, BST_META.bigO);
+    }
+    function clearBstTraversalUI() {
+      bstHighlights = {}; bstBadges = {};
+      const so = document.getElementById('bst-stage-output');
+      const io = document.getElementById('inspector-traversal-list');
+      const it = document.getElementById('inspector-traversal-type');
+      if (so) so.innerHTML = '<span class="text-[11px] text-ink/55 whitespace-nowrap">Run a traversal...</span>';
+      if (io) io.innerHTML = '<span class="text-[11px] text-ink/55 px-1">Run In-Order, Pre-Order, or Post-Order.</span>';
+      if (it) it.textContent = 'Ready';
+    }
+
+    function computeBstLayout(root) {
+      const pos = new Map(), edges = [], nodes = [];
+      if (!root) return { pos, edges, nodes, r: 22 };
+      const ord = []; let maxD = 0;
+      const walk = (n, d) => { if (!n) return; maxD = Math.max(maxD, d); walk(n.left, d + 1); ord.push({ n, d }); walk(n.right, d + 1); };
+      walk(root, 0);
+      ord.forEach((e, i) => {
+        const x = ord.length === 1 ? 450 : 68 + (i / (ord.length - 1)) * 764;
+        const y = 52 + e.d * Math.min(82, Math.max(46, Math.floor(332 / Math.max(1, maxD))));
+        pos.set(e.n.id, { x, y });
+      });
+      const link = (n) => { if (!n) return; nodes.push(n); if (n.left) { edges.push([n, n.left]); link(n.left); } if (n.right) { edges.push([n, n.right]); link(n.right); } };
+      link(root);
+      return { pos, edges, nodes, r: ord.length > 12 ? 17 : 22 };
+    }
+
+    function renderBstSvg(clearFx = false) {
+      const el = document.getElementById('bst-edges-layer');
+      const nl = document.getElementById('bst-nodes-layer');
+      const fx = document.getElementById('bst-fx-layer');
+      if (!el || !nl) return;
+      el.innerHTML = ''; nl.innerHTML = '';
+      if (clearFx && fx) fx.innerHTML = '';
+      if (!bstRoot) {
+        const t = svgEl('text', { x: 450, y: 220, 'text-anchor': 'middle', 'font-family': 'Itim, cursive', 'font-size': 22, fill: '#24343A', opacity: 0.45 });
+        t.textContent = 'Empty BST — insert a value or load a preset!';
+        nl.appendChild(t);
+        return;
+      }
+      const { pos, edges, nodes, r } = computeBstLayout(bstRoot);
+      edges.forEach(([p, c]) => {
+        const a = pos.get(p.id), b = pos.get(c.id);
+        el.appendChild(svgEl('path', { d: `M ${a.x} ${a.y} Q ${(a.x+b.x)/2} ${(a.y+b.y)/2-10} ${b.x} ${b.y}`, fill: 'none', stroke: '#24343A', 'stroke-width': 2.2, 'stroke-dasharray': '6 4', 'stroke-linecap': 'round' }));
+      });
+      const fills = { visit: '#6BABCF', found: '#8BA889', delete: '#D6856B', new: '#D6856B' };
+      nodes.forEach(n => {
+        const p = pos.get(n.id), fill = fills[bstHighlights[n.id]] || '#F6F5EC';
+        const g = svgEl('g', { transform: `translate(${p.x},${p.y})` });
+        g.appendChild(svgEl('circle', { r, fill, stroke: '#24343A', 'stroke-width': 2.4 }));
+        g.appendChild(svgEl('circle', { r: r - 5, fill: 'none', stroke: '#24343A', 'stroke-opacity': 0.35, 'stroke-width': 1.4, 'stroke-dasharray': '3 3' }));
+        const txt = svgEl('text', { y: 5, 'text-anchor': 'middle', 'font-family': 'Itim, cursive', 'font-size': r < 20 ? 12 : 15, 'font-weight': 700, fill: '#24343A' });
+        txt.textContent = n.val;
+        g.appendChild(txt);
+        if (bstBadges[n.id]) {
+          g.appendChild(svgEl('circle', { cx: r - 2, cy: -(r - 2), r: 10, fill: '#6BABCF', stroke: '#24343A', 'stroke-width': 1.6 }));
+          const bt = svgEl('text', { x: r - 2, y: -(r - 5.5), 'text-anchor': 'middle', 'font-family': 'Mali, cursive', 'font-size': 8.5, 'font-weight': 700, fill: '#24343A' });
+          bt.textContent = bstBadges[n.id];
+          g.appendChild(bt);
+        }
+        nl.appendChild(g);
+      });
+    }
+
+    function bstRipple(x, y, col = '#8BA889') {
+      const fx = document.getElementById('bst-fx-layer');
+      if (!fx) return;
+      const ring = svgEl('circle', { cx: x, cy: y, r: 18, fill: 'none', stroke: col, 'stroke-width': 3 });
+      fx.appendChild(ring);
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / 500);
+        ring.setAttribute('r', String(18 + p * 34));
+        ring.setAttribute('stroke-opacity', String(1 - p));
+        if (p < 1) requestAnimationFrame(step); else ring.remove();
+      };
+      requestAnimationFrame(step);
+    }
+
+    function bstTravel(a, b, label, token) {
+      return new Promise((res, rej) => {
+        const fx = document.getElementById('bst-fx-layer');
+        if (!fx) { res(); return; }
+        const g = svgEl('g', { transform: `translate(${a.x},${a.y})` });
+        g.appendChild(svgEl('circle', { r: 11, fill: '#D6856B', stroke: '#24343A', 'stroke-width': 2 }));
+        const t = svgEl('text', { y: 4, 'text-anchor': 'middle', 'font-family': 'Itim, cursive', 'font-size': 11, 'font-weight': 700, fill: '#24343A' });
+        t.textContent = label;
+        g.appendChild(t);
+        fx.appendChild(g);
+        const t0 = performance.now(), ms = dur(360);
+        const step = (now) => {
+          if (token !== animToken) { g.remove(); rej(new Error('CANCELLED')); return; }
+          const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+          g.setAttribute('transform', `translate(${a.x + (b.x - a.x) * e},${a.y + (b.y - a.y) * e})`);
+          if (p < 1) requestAnimationFrame(step); else { g.remove(); res(); }
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    async function bstInsertFromInput() {
+      const val = bstReadVal(true);
+      stopPlayback(); const token = ++animToken; isPlaying = true; updatePlayBtnUI(); clearBstTraversalUI();
+      try {
+        if (!bstRoot) {
+          bstRoot = { id: bstNextId++, val, left: null, right: null };
+          bstHighlights = { [bstRoot.id]: 'new' };
+          renderBstSvg(true); updateBstMetrics();
+          const p = computeBstLayout(bstRoot).pos.get(bstRoot.id);
+          if (p) bstRipple(p.x, p.y, '#8BA889');
+          renderInspectorCode(BST_META.pseudo, BST_META.cCode, 1, 3);
+          setNarration(`Inserted root ${val}!`, '#8BA889'); playSound('insert'); pushActivity('INS', `Root ${val}`, '#8BA889');
+          return;
+        }
+        let cur = bstRoot; const layout = computeBstLayout(bstRoot);
+        while (cur) {
+          bstHighlights = { [cur.id]: 'visit' }; renderBstSvg(false); playSound('compare');
+          if (val === cur.val) {
+            bstHighlights = { [cur.id]: 'found' }; renderBstSvg(false);
+            setNarration(`Duplicate ${val} ignored.`, '#D6856B', true); return;
+          }
+          const goL = val < cur.val, next = goL ? cur.left : cur.right;
+          renderInspectorCode(BST_META.pseudo, BST_META.cCode, goL ? 2 : 3, goL ? 4 : 5);
+          setNarration(`${val} ${goL ? '<' : '>'} ${cur.val} → going ${goL ? 'LEFT' : 'RIGHT'}`, '#6BABCF');
+          if (!next) {
+            await sleep(dur(240), token);
+            const nn = { id: bstNextId++, val, left: null, right: null };
+            if (goL) cur.left = nn; else cur.right = nn;
+            bstHighlights = { [nn.id]: 'new' }; renderBstSvg(true); updateBstMetrics();
+            const np = computeBstLayout(bstRoot).pos.get(nn.id);
+            if (np) bstRipple(np.x, np.y, '#8BA889');
+            renderInspectorCode(BST_META.pseudo, BST_META.cCode, 1, 3);
+            setNarration(`Inserted ${val} under ${cur.val}!`, '#8BA889'); playSound('insert'); pushActivity('INS', `Added ${val}`, '#8BA889');
+            return;
+          }
+          await bstTravel(layout.pos.get(cur.id), layout.pos.get(next.id), goL ? '<' : '>', token);
+          cur = next;
+        }
+      } catch (_) {} finally { if (token === animToken) { isPlaying = false; updatePlayBtnUI(); } }
+    }
+
+    async function bstSearchFromInput() {
+      const val = bstReadVal(false);
+      if (val === null) { setNarration('Enter a value to search.', '#D6856B', true); return; }
+      if (!bstRoot) { setNarration('BST is empty.', '#D6856B', true); return; }
+      stopPlayback(); const token = ++animToken; isPlaying = true; updatePlayBtnUI(); clearBstTraversalUI();
+      try {
+        let cur = bstRoot; const layout = computeBstLayout(bstRoot);
+        while (cur) {
+          bstHighlights = { [cur.id]: 'visit' }; renderBstSvg(false); playSound('compare');
+          if (val === cur.val) {
+            bstHighlights = { [cur.id]: 'found' }; renderBstSvg(false);
+            const p = layout.pos.get(cur.id); if (p) bstRipple(p.x, p.y, '#8BA889');
+            renderInspectorCode(BST_META.pseudo, BST_META.cCode, 4, 12);
+            setNarration(`Found ${val}!`, '#8BA889'); playSound('found'); pushActivity('FIND', `Found ${val}`, '#8BA889'); return;
+          }
+          const goL = val < cur.val, next = goL ? cur.left : cur.right;
+          renderInspectorCode(BST_META.pseudo, BST_META.cCode, goL ? 2 : 3, goL ? 10 : 11);
+          setNarration(`${val} ${goL ? '<' : '>'} ${cur.val} → going ${goL ? 'LEFT' : 'RIGHT'}`, '#6BABCF');
+          if (!next) { setNarration(`${val} not found.`, '#D6856B', true); playSound('error'); return; }
+          await bstTravel(layout.pos.get(cur.id), layout.pos.get(next.id), goL ? '<' : '>', token);
+          cur = next;
+        }
+      } catch (_) {} finally { if (token === animToken) { isPlaying = false; updatePlayBtnUI(); } }
+    }
+
+    function bstDelRec(node, val) {
+      if (!node) return null;
+      if (val < node.val) node.left = bstDelRec(node.left, val);
+      else if (val > node.val) node.right = bstDelRec(node.right, val);
+      else {
+        if (!node.left) return node.right;
+        if (!node.right) return node.left;
+        let s = node.right; while (s.left) s = s.left;
+        node.val = s.val;
+        node.right = bstDelRec(node.right, s.val);
+      }
+      return node;
+    }
+
+    async function bstDeleteFromInput() {
+      const val = bstReadVal(false);
+      if (val === null || !bstRoot) { setNarration('Enter a valid value to delete.', '#D6856B', true); return; }
+      stopPlayback(); const token = ++animToken; isPlaying = true; updatePlayBtnUI(); clearBstTraversalUI();
+      try {
+        let cur = bstRoot; const layout = computeBstLayout(bstRoot);
+        while (cur && cur.val !== val) {
+          bstHighlights = { [cur.id]: 'visit' }; renderBstSvg(false);
+          const goL = val < cur.val, next = goL ? cur.left : cur.right;
+          renderInspectorCode(BST_META.pseudo, BST_META.cCode, goL ? 2 : 3, goL ? 10 : 11);
+          if (!next) { setNarration(`${val} not found.`, '#D6856B', true); playSound('error'); return; }
+          await bstTravel(layout.pos.get(cur.id), layout.pos.get(next.id), goL ? '<' : '>', token);
+          cur = next;
+        }
+        if (cur) {
+          bstHighlights = { [cur.id]: 'delete' }; renderBstSvg(false);
+          if (cur.left && cur.right) {
+            let succ = cur.right; while (succ.left) succ = succ.left;
+            bstHighlights[succ.id] = 'found'; renderBstSvg(false);
+            renderInspectorCode(BST_META.pseudo, BST_META.cCode, 4, 13);
+            setNarration(`2-child delete: lifting inorder successor ${succ.val} → ${cur.val}`, '#D6856B');
+            await bstTravel(layout.pos.get(succ.id), layout.pos.get(cur.id), succ.val, token);
+          }
+          const p = layout.pos.get(cur.id); if (p) bstRipple(p.x, p.y, '#D6856B');
+          playSound('delete');
+          await sleep(dur(320), token);
+          bstRoot = bstDelRec(bstRoot, val);
+          bstHighlights = {}; renderBstSvg(true); updateBstMetrics();
+          setNarration(`Deleted ${val} (freed)!`, '#8BA889'); pushActivity('DEL', `Removed ${val}`, '#D6856B');
+        }
+      } catch (_) {} finally { if (token === animToken) { isPlaying = false; updatePlayBtnUI(); } }
+    }
+
+    async function bstAnimateTraversal(type = 'inorder') {
+      if (!bstRoot) { setNarration('BST is empty.', '#D6856B', true); return; }
+      stopPlayback(); const token = ++animToken; isPlaying = true; updatePlayBtnUI(); clearBstTraversalUI();
+      const seq = [];
+      const walk = (n) => {
+        if (!n) return;
+        if (type === 'preorder') seq.push(n);
+        walk(n.left);
+        if (type === 'inorder') seq.push(n);
+        walk(n.right);
+        if (type === 'postorder') seq.push(n);
+      };
+      walk(bstRoot);
+      const so = document.getElementById('bst-stage-output');
+      const io = document.getElementById('inspector-traversal-list');
+      const it = document.getElementById('inspector-traversal-type');
+      if (so) so.innerHTML = ''; if (io) io.innerHTML = ''; if (it) it.textContent = type.toUpperCase();
+      try {
+        for (let i = 0; i < seq.length; i++) {
+          const n = seq[i];
+          bstHighlights[n.id] = 'visit'; renderBstSvg(false);
+          renderInspectorCode(BST_META.pseudo, BST_META.cCode, 5, 20);
+          setNarration(`${type}: visiting ${n.val} (#${i + 1})`, '#6BABCF'); playSound('compare');
+          await sleep(dur(320), token);
+          bstHighlights[n.id] = 'found'; bstBadges[n.id] = `#${i + 1}`; renderBstSvg(false);
+          const chip = `<span class="px-2 py-0.5 rounded-full bg-mutedteal/55 border border-ink font-display text-[11px] font-bold pop-chip">${n.val}</span>`;
+          if (so) so.insertAdjacentHTML('beforeend', chip);
+          if (io) io.insertAdjacentHTML('beforeend', chip);
+          await sleep(dur(170), token);
+        }
+        setNarration(`${type} complete!`, '#8BA889'); playSound('found');
+      } catch (_) {} finally { if (token === animToken) { isPlaying = false; updatePlayBtnUI(); } }
+    }
+
+    /* =========================================================================
+       MODULE 3: 8 BESPOKE DATA STRUCTURES (WITH PSEUDO + FULL C CODE)
+       ========================================================================= */
+    const DS_LIST = [
+      {
+        id: 'stack', name: 'Stack', tag: 'LIFO', bigO: 'O(1)',
+        cx: { best: 'O(1)', avg: 'O(1)', worst: 'O(n)', space: 'O(n)' },
+        pseudo: ['push(v): if full -> Overflow', '  top++; stack[top] = v', 'pop(): if empty -> Underflow', '  out = stack[top]; top--', 'peek(): return stack[top]'],
+        cCode: [
+          'typedef struct { int data[10]; int top, cap; } Stack;',
+          'void push(Stack* s, int val) {',
+          '  if (s->top == s->cap - 1) return; // Overflow',
+          '  s->data[++s->top] = val;',
+          '}',
+          'int pop(Stack* s) {',
+          '  if (s->top == -1) return -1; // Underflow',
+          '  return s->data[s->top--];',
+          '}',
+          'int peek(Stack* s) {',
+          '  return (s->top >= 0) ? s->data[s->top] : -1;',
+          '}',
+        ],
+        icon: '<svg class="w-10 h-10" viewBox="0 0 40 40" fill="none" stroke="#24343A" stroke-width="2"><ellipse cx="20" cy="11" rx="11" ry="4.5" fill="#6BABCF"/><path d="M9 11v9c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5v-9" fill="#F6F5EC"/><ellipse cx="20" cy="20" rx="11" ry="4.5" fill="#8BA889"/><path d="M9 20v9c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5v-9" fill="#F6F5EC"/></svg>',
+      },
+      {
+        id: 'queue', name: 'Queue', tag: 'FIFO', bigO: 'O(1)',
+        cx: { best: 'O(1)', avg: 'O(1)', worst: 'O(n)', space: 'O(n)' },
+        pseudo: ['enqueue(v): if rear == cap-1 -> Full', '  rear++; q[rear] = v', 'dequeue(): if empty -> Underflow', '  out = q[front]; front++ / shift', 'peek(): return q[front]'],
+        cCode: [
+          'typedef struct { int data[10]; int front, rear, cap; } Queue;',
+          'void enqueue(Queue* q, int val) {',
+          '  if (q->rear == q->cap - 1) return; // Full',
+          '  q->data[++q->rear] = val;',
+          '}',
+          'int dequeue(Queue* q) {',
+          '  if (q->rear < q->front) return -1; // Empty',
+          '  int out = q->data[q->front];',
+          '  q->front++; // Fixed mode (or shift left)',
+          '  return out;',
+          '}',
+        ],
+        icon: '<svg class="w-10 h-10" viewBox="0 0 40 40" fill="none" stroke="#24343A" stroke-width="2"><circle cx="9" cy="13" r="4" fill="#6BABCF"/><path stroke-linecap="round" d="M16 13h15"/><circle cx="9" cy="27" r="4" fill="#8BA889"/><path stroke-linecap="round" d="M16 27h15"/></svg>',
+      },
+      {
+        id: 'cqueue', name: 'Circular Queue', tag: 'Ring', bigO: 'O(1)',
+        cx: { best: 'O(1)', avg: 'O(1)', worst: 'O(1)', space: 'O(n)' },
+        pseudo: ['isFull(): count == N', 'rear = (rear + 1) % N', 'ring[rear] = val; count++', 'out = ring[front]', 'front = (front + 1) % N; count--'],
+        cCode: [
+          'typedef struct { int a[10]; int f, r, cnt, N; } CQueue;',
+          'void enqueue(CQueue* q, int v) {',
+          '  if (q->cnt == q->N) return; // Ring Full',
+          '  q->r = (q->r + 1) % q->N;',
+          '  q->a[q->r] = v; q->cnt++;',
+          '}',
+          'int dequeue(CQueue* q) {',
+          '  if (q->cnt == 0) return -1; // Empty',
+          '  int out = q->a[q->f];',
+          '  q->f = (q->f + 1) % q->N; q->cnt--;',
+          '  return out;',
+          '}',
+        ],
+        icon: '<svg class="w-10 h-10" viewBox="0 0 40 40" fill="none" stroke="#24343A" stroke-width="2"><circle cx="20" cy="20" r="12" stroke="#6BABCF" stroke-width="3" stroke-dasharray="6 4"/><circle cx="20" cy="8" r="3.5" fill="#6BABCF"/><circle cx="32" cy="20" r="3.5" fill="#8BA889"/></svg>',
+      },
+      {
+        id: 'pqueue', name: 'Priority Queue', tag: 'Heap', bigO: 'O(log n)',
+        cx: { best: 'O(1)', avg: 'O(log n)', worst: 'O(log n)', space: 'O(n)' },
+        pseudo: ['insert(v): append at leaf', 'siftUp while parent violates heap', 'swap(heap[i], heap[parent])', 'extractRoot(): move leaf to root', 'siftDown with winning child'],
+        cCode: [
+          'void siftUp(int h[], int i) {',
+          '  while (i > 0 && h[i] < h[(i - 1) / 2]) {',
+          '    int p = (i - 1) / 2;',
+          '    int t = h[i]; h[i] = h[p]; h[p] = t;',
+          '    i = p;',
+          '  }',
+          '}',
+          'void siftDown(int h[], int n, int i) {',
+          '  int best = i, l = 2*i+1, r = 2*i+2;',
+          '  if (l < n && h[l] < h[best]) best = l;',
+          '  if (r < n && h[r] < h[best]) best = r;',
+          '  if (best != i) { swap(&h[i], &h[best]); siftDown(h, n, best); }',
+          '}',
+        ],
+        icon: '<svg class="w-10 h-10" viewBox="0 0 40 40" fill="none" stroke="#24343A" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 27l8-8 6 5 12-12"/><path stroke-linecap="round" stroke-linejoin="round" d="M26 12h7v7"/><circle cx="7" cy="27" r="3" fill="#8BA889"/><circle cx="21" cy="24" r="3" fill="#6BABCF"/></svg>',
+      },
+      {
+        id: 'sll', name: 'Singly Linked List', tag: '1-Way', bigO: 'O(n)',
+        cx: { best: 'O(1)', avg: 'O(n)', worst: 'O(n)', space: 'O(n)' },
+        pseudo: ['n = malloc(Node(val))', 'insertHead: n.next = head; head = n', 'insertTail: tail.next = n; tail = n', 'delete: prev.next = curr.next; free', 'reverse: flip curr.next = prev'],
+        cCode: [
+          'struct Node { int data; struct Node* next; };',
+          'struct Node* insertHead(struct Node* h, int v) {',
+          '  struct Node* n = malloc(sizeof(struct Node));',
+          '  n->data = v; n->next = h; return n;',
+          '}',
+          'struct Node* deleteVal(struct Node* h, int v) {',
+          '  struct Node *c = h, *p = NULL;',
+          '  while (c && c->data != v) { p = c; c = c->next; }',
+          '  if (c) { p ? (p->next = c->next) : (h = c->next); free(c); }',
+          '  return h;',
+          '}',
+          'struct Node* reverseList(struct Node* h) {',
+          '  struct Node *p = NULL, *c = h, *nx = NULL;',
+          '  while (c) { nx = c->next; c->next = p; p = c; c = nx; }',
+          '  return p;',
+          '}',
+        ],
+        icon: '<svg class="w-10 h-10" viewBox="0 0 40 40" fill="none" stroke="#24343A" stroke-width="2"><rect x="4" y="14" width="12" height="12" rx="6" fill="#6BABCF"/><path stroke-linecap="round" d="M16 20h8m-3-3l3 3-3 3"/><rect x="24" y="14" width="12" height="12" rx="6" fill="#8BA889"/></svg>',
+      },
+      {
+        id: 'dll', name: 'Doubly Linked List', tag: '2-Way', bigO: 'O(n)',
+        cx: { best: 'O(1)', avg: 'O(n)', worst: 'O(n)', space: 'O(n)' },
+        pseudo: ['n = malloc(DNode(prev, val, next))', 'insertHead: n.next=head; head.prev=n', 'insertTail: tail.next=n; n.prev=tail', 'delete: rewire prev.next & next.prev', 'traverse fwd/bwd or swap prev/next'],
+        cCode: [
+          'struct DNode { int data; struct DNode *prev, *next; };',
+          'void insertHead(struct DNode** h, int v) {',
+          '  struct DNode* n = malloc(sizeof(struct DNode));',
+          '  n->data = v; n->prev = NULL; n->next = *h;',
+          '  if (*h) (*h)->prev = n; *h = n;',
+          '}',
+          'void deleteNode(struct DNode** h, struct DNode* t) {',
+          '  if (t->prev) t->prev->next = t->next;',
+          '  if (t->next) t->next->prev = t->prev;',
+          '  free(t);',
+          '}',
+        ],
+        icon: '<svg class="w-10 h-10" viewBox="0 0 40 40" fill="none" stroke="#24343A" stroke-width="2"><rect x="3" y="14" width="11" height="12" rx="5.5" fill="#6BABCF"/><path stroke-linecap="round" d="M14 17h12m-2-2l2 2-2 2M26 23H14m2-2l-2 2 2 2" stroke="#24343A"/><rect x="26" y="14" width="11" height="12" rx="5.5" fill="#8BA889"/></svg>',
+      },
+      {
+        id: 'csll', name: 'Circular Singly Linked List', tag: 'Loop', bigO: 'O(n)',
+        cx: { best: 'O(1)', avg: 'O(n)', worst: 'O(n)', space: 'O(n)' },
+        pseudo: ['invariant: tail.next == head', 'insertHead: n.next=head; tail.next=n', 'insertTail: tail.next=n; n.next=head', 'delete: bypass & update tail.next', 'do { visit(c) } while (c != head)'],
+        cCode: [
+          '// Invariant: tail->next == head',
+          'void traverseCSLL(struct Node* head) {',
+          '  if (!head) return;',
+          '  struct Node* curr = head;',
+          '  do {',
+          '    printf("%d -> ", curr->data);',
+          '    curr = curr->next;',
+          '  } while (curr != head);',
+          '}',
+          'void insertTail(struct Node** h, struct Node** t, int v) {',
+          '  struct Node* n = malloc(sizeof(struct Node));',
+          '  n->data = v; (*t)->next = n; n->next = *h; *t = n;',
+          '}',
+        ],
+        icon: '<svg class="w-10 h-10" viewBox="0 0 40 40" fill="none" stroke="#24343A" stroke-width="2"><path stroke-linecap="round" d="M11 16a10 10 0 0 1 18-3"/><path stroke-linecap="round" stroke-linejoin="round" d="M26 13h4V9"/><path stroke-linecap="round" d="M29 24a10 10 0 0 1-18 3"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 27h-4v4"/><circle cx="11" cy="20" r="3" fill="#6BABCF"/><circle cx="29" cy="20" r="3" fill="#8BA889"/></svg>',
+      },
+      {
+        id: 'cdll', name: 'Circular Doubly Linked List', tag: '2-Loop', bigO: 'O(n)',
+        cx: { best: 'O(1)', avg: 'O(n)', worst: 'O(n)', space: 'O(n)' },
+        pseudo: ['tail.next = head & head.prev = tail', 'insert: rewire all 4 loop pointers', 'delete: bypass both tracks & free()', 'traverseFwd: follow next to head', 'traverseBwd: follow prev to tail'],
+        cCode: [
+          '// Invariant: tail->next==head && head->prev==tail',
+          'void insertTailCDLL(struct DNode** h, int v) {',
+          '  struct DNode* n = malloc(sizeof(struct DNode));',
+          '  n->data = v;',
+          '  struct DNode* tail = (*h)->prev;',
+          '  n->next = *h; n->prev = tail;',
+          '  tail->next = n; (*h)->prev = n;',
+          '}',
+          'void traverseBwd(struct DNode* head) {',
+          '  struct DNode* c = head->prev;',
+          '  do { printf("%d ", c->data); c = c->prev; }',
+          '  while (c != head->prev);',
+          '}',
+        ],
+        icon: '<svg class="w-10 h-10" viewBox="0 0 40 40" fill="none" stroke="#24343A" stroke-width="2"><circle cx="20" cy="20" r="12" stroke="#6BABCF" stroke-width="2.2"/><circle cx="20" cy="20" r="7.5" stroke="#8BA889" stroke-width="2" stroke-dasharray="3 3"/><circle cx="20" cy="8" r="3.2" fill="#6BABCF"/><circle cx="20" cy="32" r="3.2" fill="#8BA889"/></svg>',
+      },
+    ];
+
+    let activeDs = null, dsFrames = [], dsStepIdx = 0, nextAddrNum = 0x1A04;
+    function nextAddr() {
+      const a = '0x' + nextAddrNum.toString(16).toUpperCase().padStart(4, '0');
+      nextAddrNum += 0x1C;
+      return a;
+    }
+
+    const dsState = {
+      stack: { cap: 6, items: [14, 28, 42], popped: [] },
+      queue: { cap: 7, mode: 'shift', items: [15, 32, 47, null, null, null, null], front: 0, rear: 2, out: [] },
+      cqueue: { cap: 8, items: [12, 24, 36, 48, null, null, null, null], front: 0, rear: 3, count: 4, out: [] },
+      pqueue: { mode: 'min', items: [{ v: 20, p: 2 }, { v: 35, p: 5 }, { v: 41, p: 4 }, { v: 58, p: 8 }], extracted: [] },
+      sll: { nodes: [{ v: 12, addr: '0x1A04' }, { v: 24, addr: '0x1A20' }, { v: 36, addr: '0x1A3C' }] },
+      dll: { nodes: [{ v: 10, addr: '0x1B00' }, { v: 25, addr: '0x1B1C' }, { v: 40, addr: '0x1B38' }] },
+      csll: { nodes: [{ v: 11, addr: '0x1C04' }, { v: 22, addr: '0x1C20' }, { v: 33, addr: '0x1C3C' }] },
+      cdll: { nodes: [{ v: 15, addr: '0x1D04' }, { v: 30, addr: '0x1D20' }, { v: 45, addr: '0x1D3C' }] },
+    };
+
+    const getDsMeta = (id) => DS_LIST.find(x => x.id === id);
+    const dsClone = (o) => JSON.parse(JSON.stringify(o));
+
+    function openDsMode() {
+      const grid = document.getElementById('ds-cards-grid');
+      if (grid) {
+        grid.innerHTML = DS_LIST.map(ds => `
+          <button onclick="selectDsStructure('${ds.id}')" class="ds-select-card p-4 sm:p-5 flex flex-col items-center justify-center text-center gap-2.5">
+            <div class="w-16 h-16 rounded-full bg-floral border-2 border-ink flex items-center justify-center shadow-[2px_2px_0px_rgba(36,52,58,0.16)]">${ds.icon}</div>
+            <div>
+              <div class="font-display text-base font-bold text-ink leading-tight">${ds.name}</div>
+              <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-skyref/35 border border-ink text-[10px] font-bold text-ink">${ds.tag} · ${ds.bigO}</span>
+            </div>
+          </button>
+        `).join('');
+      }
+      if (activeDs) selectDsStructure(activeDs); else showDsGrid();
+    }
+
+    function showDsGrid() {
+      stopPlayback(); activeDs = null;
+      document.getElementById('ds-selector-view').classList.remove('hidden');
+      document.getElementById('ds-active-view').classList.add('hidden');
+      document.getElementById('ds-active-view').classList.remove('flex');
+      document.getElementById('action-ribbon').innerHTML = `
+        <div class="flex items-center justify-between w-full gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-skyref border-2 border-ink font-display text-xs font-bold">8 Structures</span>
+            <span class="text-xs font-semibold text-ink/80">Choose a data structure for bespoke animations &amp; C code</span>
+          </div>
+        </div>
+      `;
+      setNarration('Pick any of the 8 circular-doodle data structures!', '#6BABCF');
+      setMetrics('Modules:', 8, 'Active:', 'Grid', 'O(1)');
+      renderLegend([
+        { color: '#6BABCF', label: 'Front / Next / Visit' },
+        { color: '#8BA889', label: 'Rear / Prev / Match' },
+        { color: '#D6856B', label: 'Delete / Overflow' },
+      ]);
+      renderInspectorCode(['Select a Data Structure card', 'to inspect live operations,', 'pointer invariants, and', 'matching C code.'], ['// Select any structure card', '// to view its C implementation.'], 1, 1);
+      renderComplexity({ best: 'O(1)', avg: 'O(n)', worst: 'O(n)', space: 'O(n)' });
+      updateScrubber(0, 0);
+    }
+
+    function selectDsStructure(id) {
+      stopPlayback(); activeDs = id;
+      const meta = getDsMeta(id);
+      document.getElementById('ds-selector-view').classList.add('hidden');
+      document.getElementById('ds-active-view').classList.remove('hidden');
+      document.getElementById('ds-active-view').classList.add('flex');
+      renderDsRibbon(id);
+      renderComplexity(meta.cx);
+      renderLegend([
+        { color: '#F6F5EC', label: 'Node / Slot' },
+        { color: '#6BABCF', label: 'Front / Next / Visit' },
+        { color: '#8BA889', label: 'Rear / Prev / Match' },
+        { color: '#D6856B', label: 'Delete / Alert' },
+      ]);
+      dsFrames = [{ type: id, snap: dsClone(dsState[id]), highlight: [], line: 1, cLine: 1, text: `${meta.name} ready (${meta.tag}). Try an operation!`, dot: '#8BA889' }];
+      dsStepIdx = 0;
+      applyDsFrame(0, false);
+    }
+
+    function renderDsRibbon(id) {
+      const meta = getDsMeta(id);
+      const r = document.getElementById('action-ribbon');
+      const back = `<button onclick="showDsGrid()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-floral whitespace-nowrap">← All Structures</button>
+                    <span class="px-2.5 py-1 rounded-full bg-skyref/45 border-2 border-ink font-display text-xs font-bold whitespace-nowrap">${meta.name}</span>`;
+      const inp = `<input id="ds-val-input" type="number" min="0" max="999" placeholder="Val" class="w-16 bg-floral border-2 border-ink rounded-full px-2.5 py-1 text-xs font-bold text-ink placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-skyref" />`;
+
+      if (id === 'stack') {
+        r.innerHTML = `${back} ${inp}
+          <button onclick="dsStackPush()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-mutedteal">Push</button>
+          <button onclick="dsStackPop()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-coral">Pop</button>
+          <button onclick="dsStackPeek()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-skyref">Peek</button>
+          <button onclick="dsStackSearch()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-floral">Search</button>
+          <button onclick="dsStackReverse()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-floral">Reverse</button>
+          <div class="flex items-center gap-1 ml-auto">
+            <span class="text-[11px] font-bold text-ink/70">Cap</span>
+            <select onchange="dsSetCap('stack', this.value)" class="bg-floral border-2 border-ink rounded-full px-2 py-0.5 text-xs font-bold">${[4,5,6,7,8,9,10].map(c=>`<option value="${c}" ${dsState.stack.cap===c?'selected':''}>${c}</option>`).join('')}</select>
+            <button onclick="dsRandomFill('stack')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">Random</button>
+            <button onclick="dsClear('stack')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/40">Clear</button>
+          </div>`;
+      } else if (id === 'queue') {
+        r.innerHTML = `${back} ${inp}
+          <button onclick="dsQueueEnq()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-mutedteal">Enqueue</button>
+          <button onclick="dsQueueDeq()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-coral">Dequeue</button>
+          <button onclick="dsQueuePeek()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-skyref">Peek</button>
+          <button onclick="dsQueueToggleMode()" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">${dsState.queue.mode==='shift'?'Mode: Shifting':'Mode: Fixed'}</button>
+          <div class="flex items-center gap-1 ml-auto">
+            <button onclick="dsRandomFill('queue')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">Random</button>
+            <button onclick="dsClear('queue')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/40">Clear</button>
+          </div>`;
+      } else if (id === 'cqueue') {
+        r.innerHTML = `${back} ${inp}
+          <button onclick="dsCQueueEnq()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-mutedteal">Enqueue</button>
+          <button onclick="dsCQueueDeq()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-coral">Dequeue</button>
+          <button onclick="dsCQueuePeek()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-skyref">Peek</button>
+          <div class="flex items-center gap-1 ml-auto">
+            <span class="text-[11px] font-bold text-ink/70">N</span>
+            <select onchange="dsSetCap('cqueue', this.value)" class="bg-floral border-2 border-ink rounded-full px-2 py-0.5 text-xs font-bold">${[4,5,6,7,8,9,10].map(c=>`<option value="${c}" ${dsState.cqueue.cap===c?'selected':''}>${c}</option>`).join('')}</select>
+            <button onclick="dsRandomFill('cqueue')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">Random</button>
+            <button onclick="dsClear('cqueue')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/40">Clear</button>
+          </div>`;
+      } else if (id === 'pqueue') {
+        r.innerHTML = `${back} ${inp}
+          <input id="ds-pri-input" type="number" min="1" max="99" placeholder="P" class="w-12 bg-floral border-2 border-ink rounded-full px-2 py-1 text-xs font-bold text-ink placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-skyref" />
+          <button onclick="dsPQueueEnq()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-mutedteal">Insert</button>
+          <button onclick="dsPQueueDeq()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-coral">Extract Root</button>
+          <button onclick="dsPQueuePeek()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-skyref">Peek</button>
+          <button onclick="dsPQueueToggleMode()" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">${dsState.pqueue.mode==='min'?'Min-Heap':'Max-Heap'}</button>
+          <div class="flex items-center gap-1 ml-auto">
+            <button onclick="dsRandomFill('pqueue')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">Random</button>
+            <button onclick="dsClear('pqueue')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/40">Clear</button>
+          </div>`;
+      } else {
+        const isDbl = id === 'dll' || id === 'cdll', isCirc = id === 'csll' || id === 'cdll';
+        r.innerHTML = `${back} ${inp}
+          <input id="ds-idx-input" type="number" min="0" max="8" placeholder="Idx" class="w-12 bg-floral border-2 border-ink rounded-full px-2 py-1 text-xs font-bold text-ink placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-skyref" />
+          <button onclick="dsLLInsert('head')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-mutedteal">+ Head</button>
+          <button onclick="dsLLInsert('tail')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-mutedteal">+ Tail</button>
+          <button onclick="dsLLInsert('idx')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">+ @Idx</button>
+          <button onclick="dsLLDelete('head')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/70">- Head</button>
+          <button onclick="dsLLDelete('tail')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/70">- Tail</button>
+          <button onclick="dsLLDelete('val')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral">- Val</button>
+          <button onclick="dsLLSearch()" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-skyref">Search</button>
+          <button onclick="dsLLTraverse('fwd')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">${isCirc?'Cycle':'Fwd'}</button>
+          ${isDbl ? `<button onclick="dsLLTraverse('bwd')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">Bwd</button>` : ''}
+          <button onclick="dsLLReverse()" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">Reverse</button>
+          <div class="flex items-center gap-1 ml-auto">
+            <button onclick="dsRandomFill('${id}')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">Random</button>
+            <button onclick="dsClear('${id}')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/40">Clear</button>
+          </div>`;
+      }
+    }
+
+    function dsReadVal(fallback = false) {
+      const el = document.getElementById('ds-val-input');
+      const v = el ? parseInt(el.value, 10) : NaN;
+      if (!isNaN(v) && v >= 0 && v <= 999) { if (el) el.value = ''; return v; }
+      return fallback ? Math.floor(Math.random() * 89) + 10 : null;
+    }
+
+    function dsStartFrames(frames) {
+      stopPlayback();
+      dsFrames = frames; dsStepIdx = 0;
+      applyDsFrame(0, false);
+      if (frames.length > 1) {
+        isPlaying = true; updatePlayBtnUI();
+        playTimer = setTimeout(tickPlayback, dur(420));
+      }
+    }
+
+    function dsSetCap(id, val) {
+      const n = parseInt(val, 10);
+      if (id === 'stack') { dsState.stack.cap = n; dsState.stack.items = dsState.stack.items.slice(0, n); }
+      else if (id === 'cqueue') {
+        dsState.cqueue.cap = n; dsState.cqueue.items = Array(n).fill(null);
+        dsState.cqueue.front = 0; dsState.cqueue.rear = -1; dsState.cqueue.count = 0;
+        [12, 24, 36].slice(0, Math.min(3, n)).forEach(v => {
+          dsState.cqueue.rear = (dsState.cqueue.rear + 1) % n;
+          dsState.cqueue.items[dsState.cqueue.rear] = v;
+          dsState.cqueue.count++;
+        });
+      }
+      selectDsStructure(id);
+    }
+
+    function dsRandomFill(id) {
+      stopPlayback();
+      if (id === 'stack') dsState.stack.items = Array.from({ length: Math.min(4, dsState.stack.cap) }, () => Math.floor(Math.random() * 88) + 10);
+      else if (id === 'queue') { dsState.queue.items = Array(dsState.queue.cap).fill(null); dsState.queue.front = 0; dsState.queue.rear = 3; for (let i = 0; i < 4; i++) dsState.queue.items[i] = Math.floor(Math.random() * 88) + 10; }
+      else if (id === 'cqueue') {
+        const n = dsState.cqueue.cap; dsState.cqueue.items = Array(n).fill(null); dsState.cqueue.front = 0; dsState.cqueue.rear = -1; dsState.cqueue.count = 0;
+        for (let i = 0; i < Math.min(4, n - 1); i++) { dsState.cqueue.rear = (dsState.cqueue.rear + 1) % n; dsState.cqueue.items[dsState.cqueue.rear] = Math.floor(Math.random() * 88) + 10; dsState.cqueue.count++; }
+      } else if (id === 'pqueue') {
+        dsState.pqueue.items = Array.from({ length: 5 }, () => ({ v: Math.floor(Math.random() * 80) + 10, p: Math.floor(Math.random() * 9) + 1 }));
+        pqHeapifyAll();
+      } else {
+        dsState[id].nodes = Array.from({ length: 4 }, () => ({ v: Math.floor(Math.random() * 88) + 10, addr: nextAddr() }));
+      }
+      pushActivity('FILL', getDsMeta(id).name, '#6BABCF');
+      selectDsStructure(id);
+    }
+
+    function dsClear(id) {
+      stopPlayback();
+      if (id === 'stack') { dsState.stack.items = []; dsState.stack.popped = []; }
+      else if (id === 'queue') { dsState.queue.items = Array(dsState.queue.cap).fill(null); dsState.queue.front = 0; dsState.queue.rear = -1; dsState.queue.out = []; }
+      else if (id === 'cqueue') { dsState.cqueue.items = Array(dsState.cqueue.cap).fill(null); dsState.cqueue.front = 0; dsState.cqueue.rear = -1; dsState.cqueue.count = 0; dsState.cqueue.out = []; }
+      else if (id === 'pqueue') { dsState.pqueue.items = []; dsState.pqueue.extracted = []; }
+      else dsState[id].nodes = [];
+      pushActivity('CLEAR', getDsMeta(id).name, '#D6856B');
+      selectDsStructure(id);
+    }
+
+    /* STACK OPS */
+    function dsStackPush() {
+      const val = dsReadVal(true), s = dsState.stack;
+      if (s.items.length >= s.cap) {
+        setNarration('STACK FULL! Overflow.', '#D6856B', true); playSound('error');
+        const t = document.getElementById('ds-stack-tube');
+        if (t) { t.classList.remove('wiggle'); void t.offsetWidth; t.classList.add('wiggle'); }
+        return;
+      }
+      const frames = [{ type: 'stack', snap: dsClone(s), line: 1, cLine: 3, text: `Checking capacity: ${s.items.length}/${s.cap}`, dot: '#6BABCF' }];
+      s.items.push(val);
+      frames.push({ type: 'stack', snap: dsClone(s), highlight: [s.items.length - 1], squash: true, line: 2, cLine: 4, text: `Pushed ${val} → TOP[${s.items.length - 1}] (spring compressed!)`, dot: '#8BA889', sound: 'insert', log: { tag: 'PUSH', text: `${val} → TOP`, color: '#8BA889' } });
+      dsStartFrames(frames);
+    }
+    function dsStackPop() {
+      const s = dsState.stack;
+      if (!s.items.length) { setNarration('STACK EMPTY! Underflow.', '#D6856B', true); playSound('error'); return; }
+      const topIdx = s.items.length - 1, topVal = s.items[topIdx];
+      const frames = [{ type: 'stack', snap: dsClone(s), highlight: [topIdx], line: 3, cLine: 7, text: `Launching TOP (${topVal}) to Popped Tray`, dot: '#D6856B' }];
+      s.items.pop(); s.popped.unshift(topVal); if (s.popped.length > 5) s.popped.pop();
+      frames.push({ type: 'stack', snap: dsClone(s), line: 4, cLine: 8, text: `Popped ${topVal}!`, dot: '#8BA889', sound: 'delete', log: { tag: 'POP', text: `Out: ${topVal}`, color: '#D6856B' } });
+      dsStartFrames(frames);
+    }
+    function dsStackPeek() {
+      const s = dsState.stack;
+      if (!s.items.length) { setNarration('Stack is empty.', '#D6856B', true); return; }
+      const ti = s.items.length - 1;
+      dsStartFrames([{ type: 'stack', snap: dsClone(s), highlight: [ti], peek: true, line: 5, cLine: 11, text: `TOP is ${s.items[ti]} at index ${ti}`, dot: '#6BABCF', sound: 'compare' }]);
+    }
+    function dsStackSearch() {
+      const v = dsReadVal(false), s = dsState.stack;
+      if (v === null) { setNarration('Enter a value to search.', '#D6856B', true); return; }
+      const frames = []; let found = false;
+      for (let i = s.items.length - 1; i >= 0; i--) {
+        if (s.items[i] === v) { frames.push({ type: 'stack', snap: dsClone(s), highlight: [i], line: 5, cLine: 11, text: `Found ${v} at [${i}]!`, dot: '#8BA889', sound: 'found' }); found = true; break; }
+        frames.push({ type: 'stack', snap: dsClone(s), highlight: [i], line: 5, cLine: 11, text: `Scan [${i}]: ${s.items[i]} ≠ ${v}`, dot: '#6BABCF', sound: 'compare' });
+      }
+      if (!found) frames.push({ type: 'stack', snap: dsClone(s), line: -1, cLine: -1, text: `${v} not found.`, dot: '#D6856B', wiggle: true });
+      dsStartFrames(frames);
+    }
+    function dsStackReverse() {
+      const s = dsState.stack; if (s.items.length < 2) return;
+      const frames = [{ type: 'stack', snap: dsClone(s), line: 1, cLine: 1, text: 'Reversing via auxiliary stack...', dot: '#6BABCF' }];
+      s.items.reverse();
+      frames.push({ type: 'stack', snap: dsClone(s), highlight: s.items.map((_, i) => i), squash: true, line: 2, cLine: 4, text: 'Stack reversed!', dot: '#8BA889', sound: 'swap' });
+      dsStartFrames(frames);
+    }
+
+    /* QUEUE OPS */
+    function dsQueueToggleMode() { dsState.queue.mode = dsState.queue.mode === 'shift' ? 'fixed' : 'shift'; renderDsRibbon('queue'); selectDsStructure('queue'); }
+    function dsQueueEnq() {
+      const val = dsReadVal(true), q = dsState.queue;
+      if (q.rear >= q.cap - 1) {
+        const msg = q.mode === 'fixed' && q.front > 0 ? 'FALSE OVERFLOW! Front slots wasted in Fixed mode.' : `QUEUE FULL! Cap (${q.cap}) reached.`;
+        setNarration(msg, '#D6856B', true); playSound('error'); return;
+      }
+      const frames = [{ type: 'queue', snap: dsClone(q), line: 1, cLine: 3, text: `Checking rear (${q.rear}) < ${q.cap - 1}`, dot: '#6BABCF' }];
+      q.rear++; q.items[q.rear] = val;
+      frames.push({ type: 'queue', snap: dsClone(q), highlight: [q.rear], line: 2, cLine: 4, text: `Enqueued ${val} at REAR[${q.rear}]`, dot: '#8BA889', sound: 'insert', log: { tag: 'ENQ', text: `${val} → [${q.rear}]`, color: '#8BA889' } });
+      dsStartFrames(frames);
+    }
+    function dsQueueDeq() {
+      const q = dsState.queue;
+      if (q.rear < q.front) { setNarration('QUEUE EMPTY! Underflow.', '#D6856B', true); playSound('error'); return; }
+      const out = q.items[q.front];
+      const frames = [{ type: 'queue', snap: dsClone(q), highlight: [q.front], line: 3, cLine: 7, text: `Dequeuing FRONT (${out})`, dot: '#D6856B' }];
+      q.out.unshift(out); if (q.out.length > 5) q.out.pop();
+      if (q.mode === 'shift') { for (let i = 0; i < q.rear; i++) q.items[i] = q.items[i + 1]; q.items[q.rear] = null; q.rear--; }
+      else { q.items[q.front] = null; q.front++; if (q.front > q.rear) { q.front = 0; q.rear = -1; } }
+      frames.push({ type: 'queue', snap: dsClone(q), line: 4, cLine: 9, text: `Dequeued ${out}! (${q.mode==='shift'?'shifted left':'ghost slot freed'})`, dot: '#8BA889', sound: 'delete', log: { tag: 'DEQ', text: `Out: ${out}`, color: '#D6856B' } });
+      dsStartFrames(frames);
+    }
+    function dsQueuePeek() {
+      const q = dsState.queue;
+      if (q.rear < q.front) { setNarration('Queue is empty.', '#D6856B', true); return; }
+      dsStartFrames([{ type: 'queue', snap: dsClone(q), highlight: [q.front], line: 5, cLine: 8, text: `FRONT element is ${q.items[q.front]}`, dot: '#6BABCF', sound: 'compare' }]);
+    }
+
+    /* CIRCULAR QUEUE OPS */
+    function dsCQueueEnq() {
+      const val = dsReadVal(true), q = dsState.cqueue;
+      if (q.count >= q.cap) { setNarration(`RING FULL! count == ${q.cap}`, '#D6856B', true); playSound('error'); return; }
+      const next = (q.rear + 1) % q.cap, wrapped = q.rear === q.cap - 1 && next === 0;
+      const frames = [{ type: 'cqueue', snap: dsClone(q), wrapped, line: 2, cLine: 4, text: `rear = (${q.rear}+1) % ${q.cap} = ${next}${wrapped?' (WRAP % N!)':''}`, dot: '#6BABCF' }];
+      q.rear = next; q.items[q.rear] = val; q.count++;
+      frames.push({ type: 'cqueue', snap: dsClone(q), highlight: [q.rear], wrapped, line: 3, cLine: 5, text: `Enqueued ${val} at ring slot [${q.rear}]`, dot: '#8BA889', sound: 'insert', log: { tag: 'ENQ', text: `${val} → [${q.rear}]`, color: '#8BA889' } });
+      dsStartFrames(frames);
+    }
+    function dsCQueueDeq() {
+      const q = dsState.cqueue;
+      if (q.count === 0) { setNarration('RING EMPTY!', '#D6856B', true); playSound('error'); return; }
+      const out = q.items[q.front];
+      const frames = [{ type: 'cqueue', snap: dsClone(q), highlight: [q.front], line: 4, cLine: 9, text: `Ejecting ${out} from FRONT[${q.front}]`, dot: '#D6856B' }];
+      q.out.unshift(out); if (q.out.length > 5) q.out.pop();
+      q.items[q.front] = null; q.front = (q.front + 1) % q.cap; q.count--;
+      frames.push({ type: 'cqueue', snap: dsClone(q), line: 5, cLine: 10, text: `Dequeued ${out}! FRONT → [${q.front}]`, dot: '#8BA889', sound: 'delete', log: { tag: 'DEQ', text: `Out: ${out}`, color: '#D6856B' } });
+      dsStartFrames(frames);
+    }
+    function dsCQueuePeek() {
+      const q = dsState.cqueue;
+      if (q.count === 0) { setNarration('Ring is empty.', '#D6856B', true); return; }
+      dsStartFrames([{ type: 'cqueue', snap: dsClone(q), highlight: [q.front], line: 4, cLine: 9, text: `FRONT is ${q.items[q.front]} at [${q.front}]`, dot: '#6BABCF', sound: 'compare' }]);
+    }
+
+    /* PRIORITY QUEUE (BINARY HEAP) OPS */
+    function pqBetter(a, b) { return dsState.pqueue.mode === 'min' ? a.p < b.p : a.p > b.p; }
+    function pqHeapifyAll() {
+      const a = dsState.pqueue.items;
+      for (let i = Math.floor(a.length / 2) - 1; i >= 0; i--) {
+        let c = i;
+        while (true) {
+          let b = c, l = 2 * c + 1, r = 2 * c + 2;
+          if (l < a.length && pqBetter(a[l], a[b])) b = l;
+          if (r < a.length && pqBetter(a[r], a[b])) b = r;
+          if (b === c) break;
+          [a[c], a[b]] = [a[b], a[c]]; c = b;
+        }
+      }
+    }
+    function dsPQueueToggleMode() { dsState.pqueue.mode = dsState.pqueue.mode === 'min' ? 'max' : 'min'; pqHeapifyAll(); renderDsRibbon('pqueue'); selectDsStructure('pqueue'); }
+    function dsPQueueEnq() {
+      const pq = dsState.pqueue;
+      if (pq.items.length >= 12) { setNarration('Max 12 heap nodes.', '#D6856B', true); return; }
+      const v = dsReadVal(true), pEl = document.getElementById('ds-pri-input');
+      const p = pEl && !isNaN(parseInt(pEl.value, 10)) ? parseInt(pEl.value, 10) : Math.floor(Math.random() * 9) + 1;
+      if (pEl) pEl.value = '';
+      pq.items.push({ v, p });
+      let i = pq.items.length - 1;
+      const frames = [{ type: 'pqueue', snap: dsClone(pq), highlight: [i], line: 1, cLine: 1, text: `Inserted (V:${v}, P:${p}) at leaf [${i}]`, dot: '#6BABCF', sound: 'insert' }];
+      while (i > 0) {
+        const par = Math.floor((i - 1) / 2);
+        if (pqBetter(pq.items[i], pq.items[par])) {
+          [pq.items[i], pq.items[par]] = [pq.items[par], pq.items[i]];
+          frames.push({ type: 'pqueue', snap: dsClone(pq), highlight: [i, par], swapPair: [i, par], line: 3, cLine: 4, text: `Sift-up swap [${i}] ↔ parent [${par}]`, dot: '#D6856B', sound: 'swap' });
+          i = par;
+        } else break;
+      }
+      frames.push({ type: 'pqueue', snap: dsClone(pq), highlight: [i], line: 2, cLine: 6, text: 'Heap invariant restored!', dot: '#8BA889', log: { tag: 'INS', text: `V:${v} P:${p}`, color: '#8BA889' } });
+      dsStartFrames(frames);
+    }
+    function dsPQueueDeq() {
+      const pq = dsState.pqueue;
+      if (!pq.items.length) { setNarration('Heap is empty!', '#D6856B', true); return; }
+      const top = pq.items[0];
+      const frames = [{ type: 'pqueue', snap: dsClone(pq), highlight: [0], line: 4, cLine: 8, text: `Extracting root (V:${top.v}, P:${top.p})`, dot: '#D6856B' }];
+      pq.extracted.unshift(top); if (pq.extracted.length > 4) pq.extracted.pop();
+      const last = pq.items.pop();
+      if (pq.items.length) {
+        pq.items[0] = last; let i = 0;
+        while (true) {
+          let b = i, l = 2 * i + 1, r = 2 * i + 2;
+          if (l < pq.items.length && pqBetter(pq.items[l], pq.items[b])) b = l;
+          if (r < pq.items.length && pqBetter(pq.items[r], pq.items[b])) b = r;
+          if (b === i) break;
+          [pq.items[i], pq.items[b]] = [pq.items[b], pq.items[i]];
+          frames.push({ type: 'pqueue', snap: dsClone(pq), highlight: [i, b], swapPair: [i, b], line: 5, cLine: 12, text: `Sift-down swap [${i}] ↔ child [${b}]`, dot: '#6BABCF', sound: 'swap' });
+          i = b;
+        }
+      }
+      frames.push({ type: 'pqueue', snap: dsClone(pq), line: 5, cLine: 12, text: `Extracted (V:${top.v}, P:${top.p})!`, dot: '#8BA889', sound: 'delete', log: { tag: 'EXT', text: `V:${top.v} P:${top.p}`, color: '#D6856B' } });
+      dsStartFrames(frames);
+    }
+    function dsPQueuePeek() {
+      const pq = dsState.pqueue;
+      if (!pq.items.length) { setNarration('Heap is empty.', '#D6856B', true); return; }
+      dsStartFrames([{ type: 'pqueue', snap: dsClone(pq), highlight: [0], line: 1, cLine: 1, text: `Root is (V:${pq.items[0].v}, P:${pq.items[0].p})`, dot: '#6BABCF', sound: 'compare' }]);
+    }
+
+    /* LINKED LIST OPS (SLL, DLL, CSLL, CDLL) */
+    function dsLLInsert(where) {
+      const st = dsState[activeDs];
+      if (st.nodes.length >= 8) { setNarration('Max 8 nodes for crisp pointer wires.', '#D6856B', true); return; }
+      const v = dsReadVal(true), node = { v, addr: nextAddr() };
+      let idx = 0;
+      if (where === 'head') { st.nodes.unshift(node); idx = 0; }
+      else if (where === 'tail') { st.nodes.push(node); idx = st.nodes.length - 1; }
+      else {
+        const el = document.getElementById('ds-idx-input');
+        idx = el && !isNaN(parseInt(el.value, 10)) ? Math.max(0, Math.min(st.nodes.length, parseInt(el.value, 10))) : Math.floor(st.nodes.length / 2);
+        st.nodes.splice(idx, 0, node);
+      }
+      dsStartFrames([{ type: activeDs, snap: dsClone(st), highlight: [idx], line: where==='head'?2:3, cLine: 3, text: `malloc(${v}) @ ${node.addr} → wired at [${idx}]`, dot: '#8BA889', sound: 'insert', log: { tag: 'INS', text: `${v} @ ${node.addr}`, color: '#8BA889' } }]);
+    }
+    function dsLLDelete(where) {
+      const st = dsState[activeDs];
+      if (!st.nodes.length) { setNarration('List is empty!', '#D6856B', true); return; }
+      let idx = where === 'head' ? 0 : (where === 'tail' ? st.nodes.length - 1 : -1);
+      if (where === 'val') {
+        const v = dsReadVal(false);
+        if (v === null) { setNarration('Enter a value to delete.', '#D6856B', true); return; }
+        idx = st.nodes.findIndex(n => n.v === v);
+        if (idx === -1) { setNarration(`${v} not found.`, '#D6856B', true); return; }
+      }
+      const target = st.nodes[idx];
+      const frames = [{ type: activeDs, snap: dsClone(st), highlight: [idx], line: 4, cLine: 8, text: `Snipping links & freeing ${target.v} (${target.addr})`, dot: '#D6856B' }];
+      st.nodes.splice(idx, 1);
+      frames.push({ type: activeDs, snap: dsClone(st), line: 4, cLine: 9, text: `Deleted ${target.v} (free() complete)!`, dot: '#8BA889', sound: 'delete', log: { tag: 'DEL', text: `${target.v}`, color: '#D6856B' } });
+      dsStartFrames(frames);
+    }
+    function dsLLSearch() {
+      const v = dsReadVal(false), st = dsState[activeDs];
+      if (v === null) { setNarration('Enter a value to search.', '#D6856B', true); return; }
+      const frames = []; let found = false;
+      for (let i = 0; i < st.nodes.length; i++) {
+        if (st.nodes[i].v === v) { frames.push({ type: activeDs, snap: dsClone(st), highlight: [i], line: 5, cLine: 8, text: `Found ${v} at [${i}] (${st.nodes[i].addr})!`, dot: '#8BA889', sound: 'found' }); found = true; break; }
+        frames.push({ type: activeDs, snap: dsClone(st), highlight: [i], line: 5, cLine: 8, text: `Walking [${i}] ${st.nodes[i].v} ≠ ${v}`, dot: '#6BABCF', sound: 'compare' });
+      }
+      if (!found) frames.push({ type: activeDs, snap: dsClone(st), line: -1, cLine: -1, text: `${v} not found.`, dot: '#D6856B', wiggle: true });
+      dsStartFrames(frames);
+    }
+    function dsLLTraverse(dir) {
+      const st = dsState[activeDs];
+      if (!st.nodes.length) { setNarration('List is empty.', '#D6856B', true); return; }
+      const idxs = dir === 'bwd' ? st.nodes.map((_, i) => i).reverse() : st.nodes.map((_, i) => i);
+      const frames = idxs.map(i => ({ type: activeDs, snap: dsClone(st), highlight: [i], line: 5, cLine: 6, text: `Traverse (${dir.toUpperCase()}): ${st.nodes[i].v} @ ${st.nodes[i].addr}`, dot: dir==='bwd'?'#8BA889':'#6BABCF', sound: 'compare' }));
+      frames.push({ type: activeDs, snap: dsClone(st), line: 5, cLine: 8, text: `Cycle / Traversal (${dir.toUpperCase()}) complete!`, dot: '#8BA889', sound: 'found' });
+      dsStartFrames(frames);
+    }
+    function dsLLReverse() {
+      const st = dsState[activeDs]; if (st.nodes.length < 2) return;
+      const frames = [{ type: activeDs, snap: dsClone(st), line: 5, cLine: 14, text: 'Flipping pointer directions...', dot: '#6BABCF' }];
+      st.nodes.reverse();
+      frames.push({ type: activeDs, snap: dsClone(st), highlight: st.nodes.map((_, i) => i), line: 5, cLine: 15, text: 'List reversed!', dot: '#8BA889', sound: 'swap' });
+      dsStartFrames(frames);
+    }
+
+    /* BESPOKE RENDERER FOR ALL 8 DATA STRUCTURES */
+    function applyDsFrame(idx, animate = true) {
+      if (!dsFrames.length || !activeDs) return;
+      idx = Math.max(0, Math.min(dsFrames.length - 1, idx));
+      dsStepIdx = idx;
+      const frame = dsFrames[idx], meta = getDsMeta(frame.type);
+      const area = document.getElementById('ds-render-area');
+      const hl = frame.highlight || [], s = frame.snap;
+
+      if (frame.type === 'stack') {
+        const plates = [...s.items].reverse().map((v, rI) => {
+          const i = s.items.length - 1 - rI, isHl = hl.includes(i), isTop = i === s.items.length - 1;
+          return `<div class="ds-node-pill w-44 py-2 px-3 flex items-center justify-between ${isHl?'bg-coral':(isTop?'bg-skyref':'bg-floral')} ${isHl&&frame.peek?'ring-4 ring-skyref/60':''} ds-drop-in">
+            <span class="text-[11px] font-bold text-ink/70">[${i}]</span>
+            <span class="font-display text-lg font-bold text-ink">${v}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-ink bg-floral">${isTop?'TOP':'•'}</span>
+          </div>`;
+        }).join('');
+        area.innerHTML = `
+          <div class="flex flex-wrap items-end justify-center gap-6 w-full">
+            <div class="flex flex-col items-center">
+              <div class="text-[11px] font-display font-bold text-ink/70 mb-1">OPEN TUBE (${s.items.length}/${s.cap})</div>
+              <div id="ds-stack-tube" class="ds-tube w-56 min-h-[270px] p-3 pb-1 flex flex-col justify-end items-center gap-1.5">
+                ${plates || '<div class="text-xs font-bold text-ink/45 my-auto">Empty Stack</div>'}
+                <svg class="w-32 h-7 shrink-0 ${frame.squash?'ds-spring-squash':''}" viewBox="0 0 120 28" fill="none" stroke="#24343A" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M12 24 L26 6 L42 22 L58 6 L74 22 L90 6 L108 24"/>
+                </svg>
+              </div>
+            </div>
+            <div class="doodle-card p-3 min-w-[140px]">
+              <div class="text-[10px] font-display font-bold text-ink/70 uppercase mb-1.5">Popped Tray</div>
+              <div class="flex flex-wrap gap-1.5">${s.popped.length ? s.popped.map(p=>`<span class="px-2.5 py-0.5 rounded-full bg-coral/45 border-2 border-ink font-display text-xs font-bold">${p}</span>`).join('') : '<span class="text-[11px] text-ink/50">None yet</span>'}</div>
+            </div>
+          </div>`;
+        setMetrics('Size:', `${s.items.length}/${s.cap}`, 'TOP:', s.items.length ? s.items[s.items.length - 1] : '—', meta.bigO);
+      } else if (frame.type === 'queue') {
+        const slots = s.items.map((v, i) => {
+          const isHl = hl.includes(i), isF = s.rear >= s.front && i === s.front, isR = s.rear >= s.front && i === s.rear;
+          return `<div class="flex flex-col items-center gap-1">
+            <span class="text-[9.5px] font-display font-bold ${isF?'text-ink bg-skyref px-1.5 rounded-full border border-ink':'text-transparent'}">FRONT</span>
+            <div class="w-14 h-14 rounded-full border-2 border-ink flex items-center justify-center font-display text-lg font-bold shadow-[2px_3px_0px_rgba(36,52,58,0.16)] ${v===null?'border-dashed bg-floral/50 text-ink/35':(isHl?'bg-coral':(isF?'bg-skyref':(isR?'bg-mutedteal':'bg-floral')))}">${v===null?'·':v}</div>
+            <span class="text-[10px] font-bold text-ink/60">[${i}]</span>
+            <span class="text-[9.5px] font-display font-bold ${isR?'text-ink bg-mutedteal px-1.5 rounded-full border border-ink':'text-transparent'}">REAR</span>
+          </div>`;
+        }).join('');
+        area.innerHTML = `<div class="flex flex-col items-center gap-3 w-full">
+          <div class="doodle-card p-4 flex flex-wrap items-center justify-center gap-2.5">${slots}</div>
+          <div class="text-[11px] font-bold text-ink/65">««« Conveyor Belt (${s.mode === 'shift' ? 'Shifting Mode' : 'Fixed Array Mode'}) «««</div>
+          <div class="doodle-pill px-3 py-1 flex items-center gap-1.5"><span class="text-[10.5px] font-display font-bold text-ink/70">Dequeued:</span>${s.out.length?s.out.map(x=>`<span class="px-2 py-0.5 rounded-full bg-coral/45 border border-ink font-display text-xs font-bold">${x}</span>`).join(''):'<span class="text-[11px] text-ink/50">None</span>'}</div>
+        </div>`;
+        const cnt = s.rear >= s.front ? s.rear - s.front + 1 : 0;
+        setMetrics('Size:', `${cnt}/${s.cap}`, 'Front:', cnt ? s.items[s.front] : '—', meta.bigO);
+      } else if (frame.type === 'cqueue') {
+        const cx = 190, cy = 155, R = 104;
+        const pods = s.items.map((v, i) => {
+          const ang = (Math.PI * 2 * i) / s.cap - Math.PI / 2;
+          const x = cx + Math.cos(ang) * R, y = cy + Math.sin(ang) * R;
+          const lx = cx + Math.cos(ang) * (R + 31), ly = cy + Math.sin(ang) * (R + 31);
+          const isF = s.count > 0 && i === s.front, isR = s.count > 0 && i === s.rear;
+          const fill = v === null ? '#F6F5EC' : (hl.includes(i) ? '#D6856B' : (isF ? '#6BABCF' : (isR ? '#8BA889' : '#F6F5EC')));
+          return `<circle cx="${x}" cy="${y}" r="21" fill="${fill}" stroke="#24343A" stroke-width="2.2" ${v===null?'stroke-dasharray="4 3"':''}/>
+            <text x="${x}" y="${y+5}" text-anchor="middle" font-family="Itim, cursive" font-size="14" font-weight="700" fill="#24343A">${v===null?'·':v}</text>
+            <text x="${lx}" y="${ly+4}" text-anchor="middle" font-family="Mali, cursive" font-size="10.5" font-weight="700" fill="#24343A">[${i}]${isF?' F':''}${isR?' R':''}</text>`;
+        }).join('');
+        area.innerHTML = `<svg viewBox="0 0 380 310" class="w-full max-w-[400px] h-auto">
+          <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#24343A" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 5"/>
+          <circle cx="${cx}" cy="${cy}" r="50" fill="${frame.wrapped?'#D6856B':'#F6F5EC'}" fill-opacity="${frame.wrapped?'0.35':'1'}" stroke="#24343A" stroke-width="2"/>
+          <text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Itim, cursive" font-size="15" font-weight="700" fill="#24343A">${s.count} / ${s.cap}</text>
+          <text x="${cx}" y="${cy+14}" text-anchor="middle" font-family="Mali, cursive" font-size="9.5" font-weight="700" fill="#24343A">${frame.wrapped?'WRAP % N!':`(r+1)%${s.cap}=${(s.rear+1)%s.cap}`}</text>
+          ${pods}
+        </svg>`;
+        setMetrics('Size:', `${s.count}/${s.cap}`, 'Next:', (s.rear + 1) % s.cap, meta.bigO);
+      } else if (frame.type === 'pqueue') {
+        const arr = s.items, pos = [];
+        for (let i = 0; i < arr.length; i++) {
+          const d = Math.floor(Math.log2(i + 1)), lc = Math.pow(2, d), idxIn = i - (lc - 1);
+          pos.push({ x: ((idxIn + 0.5) / lc) * 680 + 20, y: 40 + d * 68 });
+        }
+        const edges = arr.map((_, i) => i === 0 ? '' : `<line x1="${pos[Math.floor((i-1)/2)].x}" y1="${pos[Math.floor((i-1)/2)].y}" x2="${pos[i].x}" y2="${pos[i].y}" stroke="#24343A" stroke-width="2" stroke-dasharray="5 3"/>`).join('');
+        const swapArc = frame.swapPair && pos[frame.swapPair[0]] && pos[frame.swapPair[1]]
+          ? `<path d="M ${pos[frame.swapPair[0]].x} ${pos[frame.swapPair[0]].y} Q ${(pos[frame.swapPair[0]].x+pos[frame.swapPair[1]].x)/2} ${Math.min(pos[frame.swapPair[0]].y,pos[frame.swapPair[1]].y)-36} ${pos[frame.swapPair[1]].x} ${pos[frame.swapPair[1]].y}" fill="none" stroke="#D6856B" stroke-width="3" stroke-dasharray="6 4"/>` : '';
+        const nodes = arr.map((it, i) => `<g transform="translate(${pos[i].x},${pos[i].y})">
+          <circle r="21" fill="${hl.includes(i)?'#D6856B':(i===0?'#8BA889':'#F6F5EC')}" stroke="#24343A" stroke-width="2.2"/>
+          <text y="5" text-anchor="middle" font-family="Itim, cursive" font-size="14" font-weight="700" fill="#24343A">${it.v}</text>
+          <circle cx="18" cy="-16" r="10" fill="#6BABCF" stroke="#24343A" stroke-width="1.6"/>
+          <text x="18" y="-12.5" text-anchor="middle" font-family="Mali, cursive" font-size="9" font-weight="700" fill="#24343A">${it.p}</text>
+        </g>`).join('');
+        const strip = arr.map((it, i) => `<div class="px-2 py-1 rounded-full border-2 border-ink text-[11px] font-bold ${hl.includes(i)?'bg-coral':(i===0?'bg-mutedteal':'bg-floral')}">[${i}] ${it.v}(P${it.p})</div>`).join('');
+        area.innerHTML = `<div class="flex flex-col items-center gap-2 w-full">
+          <svg viewBox="0 0 720 245" class="w-full max-w-[740px] h-auto">${edges}${swapArc}${nodes}</svg>
+          <div class="flex flex-wrap items-center justify-center gap-1.5">${strip || '<span class="text-xs text-ink/50">Empty Heap</span>'}</div>
+          <div class="text-[10px] font-bold text-ink/60">parent=(i-1)/2 · left=2i+1 · right=2i+2 (${s.mode.toUpperCase()}-HEAP)</div>
+        </div>`;
+        setMetrics('Size:', arr.length, 'Root:', arr.length ? `${arr[0].v}(P${arr[0].p})` : '—', meta.bigO);
+      } else {
+        // SLL, DLL, CSLL, CDLL
+        const isDbl = frame.type === 'dll' || frame.type === 'cdll', isCirc = frame.type === 'csll' || frame.type === 'cdll';
+        const nodes = s.nodes;
+        const nodesHtml = nodes.map((n, i) => {
+          const isHl = hl.includes(i), isH = i === 0, isT = i === nodes.length - 1;
+          const arrow = i < nodes.length - 1
+            ? `<div class="flex flex-col items-center text-xs font-bold leading-none px-0.5"><span style="color:#6BABCF;">→</span>${isDbl?'<span style="color:#8BA889;">←</span>':''}</div>` : '';
+          return `<div class="flex items-center">
+            <div class="flex flex-col items-center gap-1">
+              <div class="flex gap-1 h-4">
+                ${isH?'<span class="text-[9px] font-display font-bold px-1.5 rounded-full bg-skyref border border-ink">HEAD</span>':''}
+                ${isT?'<span class="text-[9px] font-display font-bold px-1.5 rounded-full bg-mutedteal border border-ink">TAIL</span>':''}
+              </div>
+              <div class="ds-node-pill px-3 py-2 flex items-center gap-2 ${isHl?'bg-coral':'bg-floral'} ds-drop-in">
+                ${isDbl?'<span class="text-[9.5px] font-bold text-ink/55">prev</span>':''}
+                <span class="font-display text-base font-bold text-ink">${n.v}</span>
+                <span class="text-[9.5px] font-bold text-ink/55">next</span>
+              </div>
+              <span class="text-[9px] font-code font-semibold text-ink/60">${n.addr}</span>
+            </div>${arrow}
+          </div>`;
+        }).join('');
+        area.innerHTML = `<div class="flex flex-col items-center justify-center gap-3 w-full">
+          <div class="flex flex-wrap items-center justify-center gap-1 p-4 doodle-card max-w-full">
+            ${!isCirc && isDbl && nodes.length ? '<span class="px-2 py-1 rounded-full border-2 border-dashed border-ink/50 text-[10px] font-bold mr-1">NULL ←</span>' : ''}
+            ${nodesHtml || '<span class="text-xs font-bold text-ink/45">Empty Linked List</span>'}
+            ${!isCirc && nodes.length ? '<span class="px-2 py-1 rounded-full border-2 border-dashed border-ink/50 text-[10px] font-bold ml-1">→ NULL</span>' : ''}
+          </div>
+          ${isCirc && nodes.length ? `<div class="doodle-pill px-3 py-1 text-[11px] font-bold bg-skyref/35">↺ tail->next == head (${nodes[0].addr})${isDbl?` &amp; head->prev == tail (${nodes[nodes.length-1].addr})`:''}</div>` : ''}
+        </div>`;
+        setMetrics('Length:', nodes.length, 'Loop:', isCirc ? 'Closed' : 'NULL', meta.bigO);
+      }
+
+      if (animate && frame.sound) playSound(frame.sound);
+      if (animate && frame.log) pushActivity(frame.log.tag, frame.log.text, frame.log.color);
+      setNarration(frame.text, frame.dot, !!frame.wiggle);
+      renderInspectorCode(meta.pseudo, meta.cCode, frame.line, frame.cLine);
+      updateScrubber(idx, Math.max(0, dsFrames.length - 1));
+    }
+
+    /* =========================================================================
+       UNIFIED TRANSPORT CONTROLS, SCRUBBER & KEYBOARD SHORTCUTS
+       ========================================================================= */
+    function handlePlayPause() {
+      if (isPlaying) { stopPlayback(); return; }
+      if (activeMode === 'bst') { bstAnimateTraversal('inorder'); return; }
+      const frames = activeMode === 'sorting' ? sortFrames : dsFrames;
+      const idx = activeMode === 'sorting' ? sortStepIdx : dsStepIdx;
+      if (!frames.length) return;
+      if (idx >= frames.length - 1) {
+        if (activeMode === 'sorting') applySortFrame(0, false); else applyDsFrame(0, false);
+      }
+      isPlaying = true; updatePlayBtnUI(); tickPlayback();
+    }
+
+    function tickPlayback() {
+      if (!isPlaying) return;
+      if (activeMode === 'sorting') {
+        if (sortStepIdx < sortFrames.length - 1) { applySortFrame(sortStepIdx + 1, true); playTimer = setTimeout(tickPlayback, dur(320)); }
+        else stopPlayback();
+      } else if (activeMode === 'ds') {
+        if (dsStepIdx < dsFrames.length - 1) { applyDsFrame(dsStepIdx + 1, true); playTimer = setTimeout(tickPlayback, dur(460)); }
+        else stopPlayback();
+      } else stopPlayback();
+    }
+
+    function handleStepForward() {
+      stopPlayback();
+      if (activeMode === 'sorting') applySortFrame(sortStepIdx + 1, true);
+      else if (activeMode === 'ds') applyDsFrame(dsStepIdx + 1, true);
+      else if (activeMode === 'bst') bstAnimateTraversal('inorder');
+    }
+
+    function handleStepBack() {
+      stopPlayback();
+      if (activeMode === 'sorting') applySortFrame(sortStepIdx - 1, false);
+      else if (activeMode === 'ds') applyDsFrame(dsStepIdx - 1, false);
+    }
+
+    function handleReset() {
+      stopPlayback();
+      if (activeMode === 'sorting') { applySortFrame(0, false); setNarration('Reset array.', '#8BA889'); }
+      else if (activeMode === 'ds') { applyDsFrame(0, false); setNarration('Reset trace.', '#8BA889'); }
+      else if (activeMode === 'bst') { renderBstSvg(true); clearBstTraversalUI(); setNarration('Reset BST highlights.', '#8BA889'); }
+    }
+
+    (function initScrubber() {
+      const track = document.getElementById('scrubber-track');
+      let dragging = false;
+      function scrub(e) {
+        const rect = track.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        stopPlayback();
+        if (activeMode === 'sorting' && sortFrames.length) applySortFrame(Math.round(ratio * (sortFrames.length - 1)), false);
+        else if (activeMode === 'ds' && dsFrames.length) applyDsFrame(Math.round(ratio * (dsFrames.length - 1)), false);
+      }
+      track.addEventListener('pointerdown', e => { dragging = true; track.setPointerCapture(e.pointerId); scrub(e); });
+      track.addEventListener('pointermove', e => { if (dragging) scrub(e); });
+      track.addEventListener('pointerup', () => { dragging = false; });
+    })();
+
+    window.addEventListener('keydown', e => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.code === 'Space') { e.preventDefault(); handlePlayPause(); }
+      else if (e.code === 'ArrowRight') { e.preventDefault(); handleStepForward(); }
+      else if (e.code === 'ArrowLeft') { e.preventDefault(); handleStepBack(); }
+      else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); handleReset(); }
+      else if (e.key === '?') openShortcutsModal(true);
+      else if (e.key === 'Escape') openShortcutsModal(false);
+    });
+
+    const ro = new ResizeObserver(() => { if (activeMode === 'sorting') layoutSortBars(false); });
+    window.addEventListener('resize', () => { if (window.innerWidth >= 1280) { inspectorOpen = true; applyInspectorLayout(); } });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyInspectorLayout();
+      setCodeView('pseudo');
+      ro.observe(document.getElementById('hero-canvas'));
+      loadSortPreset('random');
+      switchMode('sorting');
+    });
+  </script>
+</body>
 </html>
+
