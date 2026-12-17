@@ -597,7 +597,7 @@
         <button onclick="openShortcutsModal(true)" aria-label="Open keyboard shortcuts"
           class="utility-icon doodle-btn w-9 h-9 bg-floral flex items-center justify-center font-display text-base font-bold text-ink"
           title="Keyboard shortcuts (?)">?</button>
-        <button id="inspector-toggle-btn" onclick="toggleInspector()"
+        <button id="inspector-toggle-btn" onclick="toggleInspector()" aria-controls="inspector-drawer" aria-expanded="false"
           class="doodle-btn px-3 h-9 bg-mutedteal/70 text-ink text-xs font-bold flex items-center gap-1.5"
           title="Toggle Inspector Drawer">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -861,7 +861,7 @@
     let audioCtx = null;
 
     let activeMode = 'sorting'; // 'sorting' | 'bst' | 'ds'
-    let inspectorOpen = window.innerWidth >= 1280;
+    let inspectorOpen = false;
     let codeViewMode = 'pseudo'; // 'pseudo' | 'c'
     let currentCLines = [];
     let currentPseudoLines = [];
@@ -1244,10 +1244,19 @@
     function applyInspectorLayout() {
       const drawer = document.getElementById('inspector-drawer');
       const backdrop = document.getElementById('inspector-backdrop');
+      const toggle = document.getElementById('inspector-toggle-btn');
       const isWide = window.innerWidth >= 1280;
       drawer.classList.toggle('hidden', !inspectorOpen);
       drawer.classList.toggle('flex', inspectorOpen);
+      drawer.setAttribute('aria-hidden', String(!inspectorOpen));
       backdrop.classList.toggle('hidden', !inspectorOpen || isWide);
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', String(inspectorOpen));
+        toggle.setAttribute('aria-label', inspectorOpen ? 'Close Inspector' : 'Open Inspector');
+        toggle.title = inspectorOpen ? 'Close Inspector Drawer' : 'Open Inspector Drawer';
+        toggle.classList.toggle('bg-skyref', inspectorOpen);
+        toggle.classList.toggle('bg-mutedteal/70', !inspectorOpen);
+      }
     }
 
     function toggleInspector(forceState) {
@@ -1258,6 +1267,8 @@
 
     function switchMode(mode) {
       stopPlayback();
+      inspectorOpen = false;
+      applyInspectorLayout();
       activeMode = mode;
       ['sorting', 'bst', 'ds'].forEach(m => {
         const tab = document.getElementById(`tab-${m}`);
@@ -2393,6 +2404,8 @@
 
     function showDsGrid() {
       stopPlayback(); activeDs = null;
+      inspectorOpen = false;
+      applyInspectorLayout();
       document.getElementById('ds-selector-view').classList.remove('hidden');
       document.getElementById('ds-active-view').classList.add('hidden');
       document.getElementById('ds-active-view').classList.remove('flex');
@@ -2418,6 +2431,8 @@
 
     function selectDsStructure(id) {
       stopPlayback(); activeDs = id;
+      inspectorOpen = false;
+      applyInspectorLayout();
       const meta = getDsMeta(id);
       document.getElementById('ds-selector-view').classList.add('hidden');
       document.getElementById('ds-active-view').classList.remove('hidden');
@@ -3001,7 +3016,10 @@
     });
 
     const ro = new ResizeObserver(() => { if (activeMode === 'sorting') layoutSortBars(false); });
-    window.addEventListener('resize', () => { if (window.innerWidth >= 1280) { inspectorOpen = true; applyInspectorLayout(); } });
+    window.addEventListener('resize', () => {
+      applyInspectorLayout();
+      if (activeMode === 'sorting') layoutSortBars(false);
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       observeGeneratedControls();
