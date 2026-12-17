@@ -488,6 +488,62 @@
     #doodle-toast {
       transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 220ms ease;
     }
+    /* Dedicated mobile app layout (0-899px). */
+    .mobile-app-bar, .mobile-bottom-nav { display: none; }
+    @media (max-width: 899px) {
+      html, body { width: 100%; overflow-x: hidden !important; }
+      body { padding: 0; background-color: var(--floral); }
+      #app-shell { width: 100%; max-width: none; min-height: 100dvh; padding: .55rem .55rem 5.6rem; gap: .55rem; }
+      .desktop-command-header { display: none !important; }
+      .mobile-app-bar { display: grid; grid-template-columns: 2.6rem minmax(0,1fr) 2.6rem; align-items: center; gap: .65rem; position: sticky; top: 0; z-index: 35; padding: .5rem .65rem; background: rgba(246,245,236,.96); border-bottom: 1px solid rgba(36,52,58,.16); backdrop-filter: blur(16px); }
+      .mobile-brand-mark { width: 2.5rem; height: 2.5rem; }
+      .mobile-brand-mark img { width: 100%; height: 100%; display: block; }
+      .mobile-app-heading { min-width: 0; display: flex; flex-direction: column; line-height: 1.12; }
+      .mobile-app-heading strong { font-family: 'Itim',cursive; font-size: 1.15rem; }
+      .mobile-app-heading span { font-size: .58rem; font-weight: 700; color: rgba(36,52,58,.58); letter-spacing: .08em; }
+      .mobile-icon-button { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 0; border-radius: 14px; background: rgba(107,171,207,.2); }
+      #action-ribbon { display: grid !important; grid-template-columns: 1fr; width: 100%; min-height: 0; padding: .65rem !important; gap: .5rem !important; border: 0; border-radius: 20px; box-shadow: none; background: rgba(255,255,255,.52); overflow: visible !important; }
+      #action-ribbon::before { display: none; }
+      #action-ribbon > .action-group, #action-ribbon > div:not([class*="h-5"]) { width: 100%; margin-left: 0 !important; overflow: visible !important; }
+      #action-ribbon > div:not([class*="h-5"]) { flex-wrap: wrap !important; }
+      #action-ribbon > div:not(.action-group) > button { flex: 1 1 calc(50% - .25rem); min-width: 0; white-space: normal !important; }
+      #action-ribbon .action-group { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: .45rem; gap: .45rem; background: rgba(36,52,58,.035); }
+      #action-ribbon .action-group-label { grid-column: 1/-1; }
+      #action-ribbon .action-group button, #action-ribbon > button { width: 100%; min-width: 0; white-space: normal !important; min-height: 2.45rem; padding: .45rem .55rem !important; }
+      #action-ribbon input:not([type="range"]), #action-ribbon select { width: 100% !important; min-width: 0; min-height: 2.45rem; }
+      #action-ribbon input[type="range"] { width: 100% !important; }
+      #action-ribbon > div[class*="h-5"] { display: none !important; }
+      #hero-canvas { width: 100%; min-width: 0 !important; min-height: 31rem; padding: .75rem !important; border: 0; border-radius: 24px; box-shadow: none; background: rgba(255,255,255,.58); overflow: hidden !important; }
+      #narration-pill { width: 100%; max-width: 100%; order: -1; }
+      #narration-text { white-space: normal; overflow: visible; text-overflow: clip; }
+      #canvas-quick-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 .25rem; }
+      #canvas-quick-actions button { width: 100%; min-height: 2.35rem; }
+      #stage-sorting, #stage-bst, #stage-ds { width: 100%; min-width: 0; min-height: 22rem; }
+      #sort-bars-layer { width: 100%; overflow: hidden; }
+      #bst-stage-output { flex-wrap: wrap; white-space: normal; }
+      #stage-bst .doodle-pill { width: 100%; overflow: visible; flex-wrap: wrap; }
+      #ds-cards-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: .6rem !important; }
+      .ds-select-card { min-width: 0; padding: .8rem !important; }
+      #ds-render-area { width: 100%; min-width: 0; overflow: hidden; }
+      #canvas-legend { width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .25rem; }
+      #canvas-legend > * { justify-content: flex-start; min-width: 0; font-size: .62rem; }
+      #canvas-legend > * + * { border-left: 0 !important; }
+      #inspector-drawer { position: fixed !important; inset: 0 !important; z-index: 60 !important; width: 100% !important; max-width: none !important; height: 100dvh; padding: 1rem .85rem 5.5rem !important; gap: .75rem; border: 0; border-radius: 0; box-shadow: none; background: var(--floral); overflow-y: auto; }
+      #inspector-drawer > div:first-child { position: sticky; top: -1rem; z-index: 3; padding: .65rem 0; background: var(--floral); }
+      #inspector-pseudo-wrap, #inspector-c-wrap { max-height: none !important; overflow: visible; }
+      #inspector-c { white-space: pre-wrap !important; overflow-wrap: anywhere; word-break: break-word; }
+      .code-line { min-width: 0; }
+      .code-line > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+      #playback-zone { position: fixed; left: .55rem; right: .55rem; bottom: 4.75rem; z-index: 42; display: flex; }
+      #playback-zone.mobile-playback-hidden { display: none !important; }
+      .playback-dock { width: 100%; padding: .45rem .6rem !important; gap: .45rem !important; border-radius: 20px; box-shadow: 2px 3px 0 rgba(36,52,58,.3); }
+      .playback-progress { order: 3; width: 100%; min-width: 100%; }
+      .playback-dock > div:last-child { margin-left: auto; }
+      .mobile-bottom-nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; min-height: 4.25rem; padding: .35rem .35rem calc(.35rem + env(safe-area-inset-bottom)); background: rgba(246,245,236,.98); border-top: 1px solid rgba(36,52,58,.18); backdrop-filter: blur(18px); }
+      .mobile-bottom-nav button { min-width: 0; border: 0; border-radius: 14px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; color: rgba(36,52,58,.62); font-size: .58rem; font-weight: 800; }
+      .mobile-bottom-nav button.active { color: var(--ink); background: rgba(107,171,207,.24); }
+      .mobile-nav-icon { font-family: 'Itim',cursive; font-size: 1.15rem; line-height: 1; }
+    }
   </style>
 </head>
 <body class="min-h-screen lg:h-screen lg:overflow-hidden relative flex flex-col selection:bg-skyref/40 selection:text-ink">
@@ -530,10 +586,24 @@
   </div>
 
   <!-- ==================== 5-ZONE WIDE STAGE-FIRST WORKSPACE SHELL ==================== -->
-  <div class="relative z-10 flex-1 flex flex-col w-full max-w-[1680px] mx-auto px-2.5 sm:px-4 py-2.5 gap-2.5 min-h-0">
+  <div id="app-shell" class="relative z-10 flex-1 flex flex-col w-full max-w-[1680px] mx-auto px-2.5 sm:px-4 py-2.5 gap-2.5 min-h-0">
+
+    <!-- MOBILE APP SHELL: dedicated compact header -->
+    <header class="mobile-app-bar" aria-label="Mobile app header">
+      <div class="mobile-brand-mark">
+        <img src="/favicon.svg" alt="" />
+      </div>
+      <div class="mobile-app-heading">
+        <strong id="mobile-mode-title">Sorting</strong>
+        <span>MYIN AUNG KYI</span>
+      </div>
+      <button onclick="toggleSound()" class="mobile-icon-button" aria-label="Toggle sound" title="Toggle sound">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+      </button>
+    </header>
 
     <!-- ZONE 1: TOP FLOATING COMMAND HEADER (EXACTLY 3 BALANCED TABS) -->
-    <header class="doodle-capsule px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <header class="desktop-command-header doodle-capsule px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2.5">
         <div class="w-10 h-10 rounded-full bg-floral border-2 border-ink flex items-center justify-center shadow-[2px_2px_0px_#24343A] shrink-0">
           <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none">
@@ -782,7 +852,7 @@
     </div>
 
     <!-- ZONE 5: CENTERED FLOATING BOTTOM PLAYBACK DOCK -->
-    <div class="flex justify-center shrink-0">
+    <div id="playback-zone" class="flex justify-center shrink-0">
       <div class="playback-dock doodle-capsule px-3 sm:px-4 py-2 flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full max-w-[1080px]">
         <div class="flex items-center gap-1.5">
           <button id="btn-step-back" onclick="handleStepBack()" class="doodle-btn w-9 h-9 bg-floral flex items-center justify-center text-ink" title="Step Back (Left Arrow)">
@@ -820,6 +890,22 @@
         </div>
       </div>
     </div>
+
+    <!-- MOBILE APP SHELL: persistent bottom navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <button id="mobile-tab-sorting" onclick="switchMode('sorting')" class="active" aria-label="Open Sorting">
+        <span class="mobile-nav-icon">▥</span><span>Sorting</span>
+      </button>
+      <button id="mobile-tab-bst" onclick="switchMode('bst')" aria-label="Open BST">
+        <span class="mobile-nav-icon">⑂</span><span>BST</span>
+      </button>
+      <button id="mobile-tab-ds" onclick="switchMode('ds')" aria-label="Open Data Structures">
+        <span class="mobile-nav-icon">⊞</span><span>Structures</span>
+      </button>
+      <button id="mobile-tab-inspector" onclick="toggleInspector()" aria-label="Open Inspector">
+        <span class="mobile-nav-icon">ⓘ</span><span>Inspector</span>
+      </button>
+    </nav>
   </div>
 
   <!-- KEYBOARD SHORTCUTS MODAL -->
@@ -1240,6 +1326,8 @@
 
     function updateTransportAvailability() {
       const available = activeMode === 'sorting';
+      const playbackZone = document.getElementById('playback-zone');
+      if (playbackZone) playbackZone.classList.toggle('mobile-playback-hidden', !available);
       ['btn-step-back', 'btn-play-pause', 'btn-step-fwd'].forEach(id => {
         const button = document.getElementById(id);
         if (!button) return;
@@ -1300,6 +1388,8 @@
         toggle.classList.toggle('bg-skyref', inspectorOpen);
         toggle.classList.toggle('bg-mutedteal/70', !inspectorOpen);
       }
+      const mobileInspectorTab = document.getElementById('mobile-tab-inspector');
+      if (mobileInspectorTab) mobileInspectorTab.classList.toggle('active', inspectorOpen);
     }
 
     function toggleInspector(forceState) {
@@ -1314,6 +1404,12 @@
       applyInspectorLayout();
       activeMode = mode;
       updateTransportAvailability();
+      const mobileTitle = document.getElementById('mobile-mode-title');
+      if (mobileTitle) mobileTitle.textContent = mode === 'sorting' ? 'Sorting Lab' : mode === 'bst' ? 'BST Tree' : 'Data Structures';
+      ['sorting', 'bst', 'ds'].forEach(m => {
+        const mobileTab = document.getElementById(`mobile-tab-${m}`);
+        if (mobileTab) mobileTab.classList.toggle('active', m === mode);
+      });
       ['sorting', 'bst', 'ds'].forEach(m => {
         const tab = document.getElementById(`tab-${m}`);
         const stage = document.getElementById(`stage-${m}`);
