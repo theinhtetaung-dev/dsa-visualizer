@@ -639,6 +639,14 @@
             </span>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
+            <div id="canvas-quick-actions" class="flex items-center gap-1.5 mr-1">
+              <button id="btn-clear-canvas" data-enhanced="manual" onclick="handleClearCanvas()" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/45 flex items-center gap-1.5" title="Clear the current visualization">
+                <span aria-hidden="true">×</span><span>Clear</span>
+              </button>
+              <button id="btn-restart" data-enhanced="manual" onclick="handleReset()" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral flex items-center gap-1.5" title="Restart this visualization">
+                <span aria-hidden="true">↻</span><span>Restart</span>
+              </button>
+            </div>
             <div class="doodle-pill px-2.5 py-1 text-xs flex items-center gap-1">
               <span id="m1-label" class="text-ink/65 font-semibold">Comp:</span>
               <span id="m1-val" class="font-display font-bold text-ink">0</span>
@@ -791,12 +799,6 @@
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
               <path d="M5.5 6.2v11.6L14.8 12 5.5 6.2z"/>
               <rect x="16.5" y="6" width="2.5" height="12" rx="1.2"/>
-            </svg>
-          </button>
-          <button id="btn-reset" onclick="handleReset()" class="doodle-btn w-9 h-9 bg-floral flex items-center justify-center text-ink" title="Reset (R)">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4.5 12a7.5 7.5 0 1 1 2.2 5.3"/>
-              <path d="M4.5 7.5v4.5H9"/>
             </svg>
           </button>
         </div>
@@ -1220,9 +1222,49 @@
 
     function updatePlayBtnUI() {
       const icon = document.getElementById('play-icon');
+      if (activeMode !== 'sorting') {
+        icon.setAttribute('fill', 'none');
+        icon.setAttribute('stroke', 'currentColor');
+        icon.setAttribute('stroke-width', '2.2');
+        icon.innerHTML = '<circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6" stroke-linecap="round"/>';
+        return;
+      }
+      icon.setAttribute('fill', 'currentColor');
+      icon.removeAttribute('stroke');
+      icon.removeAttribute('stroke-width');
       icon.innerHTML = isPlaying
         ? '<rect x="6" y="5" width="4" height="14" rx="2"/><rect x="14" y="5" width="4" height="14" rx="2"/>'
         : '<path d="M8 5.5v13l10.5-6.5L8 5.5z"/>';
+    }
+
+    function updateTransportAvailability() {
+      const available = activeMode === 'sorting';
+      ['btn-step-back', 'btn-play-pause', 'btn-step-fwd'].forEach(id => {
+        const button = document.getElementById(id);
+        if (!button) return;
+        button.disabled = !available;
+        button.setAttribute('aria-disabled', String(!available));
+      });
+      const play = document.getElementById('btn-play-pause');
+      if (play) play.title = available ? 'Play / Pause (Space)' : 'Playback is only available in Sorting';
+      const track = document.getElementById('scrubber-track');
+      if (track) {
+        track.style.pointerEvents = available ? '' : 'none';
+        track.style.opacity = available ? '1' : '0.38';
+        track.title = available ? 'Drag to scrub steps' : 'Timeline unavailable for this module';
+      }
+      const speed = document.getElementById('speed-slider');
+      if (speed) speed.disabled = !available;
+      updatePlayBtnUI();
+      updateCanvasQuickActions();
+    }
+
+    function updateCanvasQuickActions() {
+      const unavailable = activeMode === 'ds' && !activeDs;
+      ['btn-clear-canvas', 'btn-restart'].forEach(id => {
+        const button = document.getElementById(id);
+        if (button) button.disabled = unavailable;
+      });
     }
 
     function stopPlayback() {
@@ -1270,6 +1312,7 @@
       inspectorOpen = false;
       applyInspectorLayout();
       activeMode = mode;
+      updateTransportAvailability();
       ['sorting', 'bst', 'ds'].forEach(m => {
         const tab = document.getElementById(`tab-${m}`);
         const stage = document.getElementById(`stage-${m}`);
@@ -1468,7 +1511,7 @@
         </div>
         <div class="action-group overflow-x-auto no-scrollbar" aria-label="Dataset presets">
           <span class="action-group-label">Dataset</span>
-          <button onclick="loadSortPreset('random')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Shuffle</button>
+          <button onclick="loadSortPreset('random')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Random</button>
           <button onclick="loadSortPreset('nearly')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Almost Sorted</button>
           <button onclick="loadSortPreset('reversed')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Reversed</button>
         </div>
@@ -2404,6 +2447,7 @@
 
     function showDsGrid() {
       stopPlayback(); activeDs = null;
+      updateTransportAvailability();
       inspectorOpen = false;
       applyInspectorLayout();
       document.getElementById('ds-selector-view').classList.remove('hidden');
@@ -2431,6 +2475,7 @@
 
     function selectDsStructure(id) {
       stopPlayback(); activeDs = id;
+      updateTransportAvailability();
       inspectorOpen = false;
       applyInspectorLayout();
       const meta = getDsMeta(id);
@@ -2947,14 +2992,28 @@
     /* =========================================================================
        UNIFIED TRANSPORT CONTROLS, SCRUBBER & KEYBOARD SHORTCUTS
        ========================================================================= */
+    function handleClearCanvas() {
+      stopPlayback();
+      if (activeMode === 'sorting') {
+        sortItems = [];
+        sortGenerateFrames();
+        applySortFrame(0, false);
+        setNarration('Array cleared. Insert a value or choose a dataset.', '#D6856B');
+      } else if (activeMode === 'bst') {
+        bstClear();
+      } else if (activeMode === 'ds' && activeDs) {
+        dsClear(activeDs);
+      }
+    }
+
     function handlePlayPause() {
+      if (activeMode !== 'sorting') return;
       if (isPlaying) { stopPlayback(); return; }
-      if (activeMode === 'bst') { bstAnimateTraversal('inorder'); return; }
-      const frames = activeMode === 'sorting' ? sortFrames : dsFrames;
-      const idx = activeMode === 'sorting' ? sortStepIdx : dsStepIdx;
+      const frames = sortFrames;
+      const idx = sortStepIdx;
       if (!frames.length) return;
       if (idx >= frames.length - 1) {
-        if (activeMode === 'sorting') applySortFrame(0, false); else applyDsFrame(0, false);
+        applySortFrame(0, false);
       }
       isPlaying = true; updatePlayBtnUI(); tickPlayback();
     }
@@ -2971,16 +3030,15 @@
     }
 
     function handleStepForward() {
+      if (activeMode !== 'sorting') return;
       stopPlayback();
-      if (activeMode === 'sorting') applySortFrame(sortStepIdx + 1, true);
-      else if (activeMode === 'ds') applyDsFrame(dsStepIdx + 1, true);
-      else if (activeMode === 'bst') bstAnimateTraversal('inorder');
+      applySortFrame(sortStepIdx + 1, true);
     }
 
     function handleStepBack() {
+      if (activeMode !== 'sorting') return;
       stopPlayback();
-      if (activeMode === 'sorting') applySortFrame(sortStepIdx - 1, false);
-      else if (activeMode === 'ds') applyDsFrame(dsStepIdx - 1, false);
+      applySortFrame(sortStepIdx - 1, false);
     }
 
     function handleReset() {
