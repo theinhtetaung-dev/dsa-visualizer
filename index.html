@@ -97,29 +97,32 @@
 
     .doodle-card {
       background-color: rgba(246, 245, 236, 0.88);
-      border: 2px solid var(--ink);
+      border: 0;
       border-radius: 20px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: none;
+      cursor: default;
     }
 
     .doodle-pill {
       background-color: rgba(246, 245, 236, 0.92);
-      border: 2px solid var(--ink);
+      border: 0;
       border-radius: 999px;
-      box-shadow: 2px 2px 0px rgba(36, 52, 58, 0.16);
+      box-shadow: none;
+      cursor: default;
     }
 
     .doodle-btn {
-      border: 2px solid var(--ink);
+      border: 2.5px solid var(--ink);
       border-radius: 999px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 3px 3px 0px rgba(36, 52, 58, 0.32);
       cursor: pointer;
       transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 140ms ease, background-color 140ms ease;
       user-select: none;
     }
     .doodle-btn:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 3px 5px 0px rgba(36, 52, 58, 0.24);
+      box-shadow: 4px 6px 0px rgba(36, 52, 58, 0.34);
+      filter: brightness(1.03);
     }
     .doodle-btn:active:not(:disabled) {
       transform: translateY(1px) scale(0.96);
@@ -128,6 +131,119 @@
     .doodle-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    /* Interaction language: controls are tactile; information surfaces stay flat. */
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, [role="button"]:focus-visible {
+      outline: 3px solid var(--sky);
+      outline-offset: 3px;
+    }
+    .doodle-btn[data-enhanced="true"] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+    }
+    .action-icon {
+      width: 1.25rem;
+      height: 1.25rem;
+      flex: 0 0 1.25rem;
+      display: inline-grid;
+      place-items: center;
+      border: 1.5px solid currentColor;
+      border-radius: 999px;
+      background-color: rgba(246, 245, 236, 0.55);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .doodle-btn[data-intent="danger"] { border-style: solid; }
+    .doodle-btn[data-intent="danger"] .action-icon { background-color: rgba(214, 133, 107, 0.5); }
+    .doodle-btn[data-intent="create"] .action-icon { background-color: rgba(139, 168, 137, 0.48); }
+    .doodle-btn[data-intent="inspect"] .action-icon { background-color: rgba(107, 171, 207, 0.48); }
+    #action-ribbon::before {
+      content: "ACTIONS";
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      padding-right: 0.65rem;
+      margin-right: 0.15rem;
+      border-right: 1.5px dashed rgba(36, 52, 58, 0.42);
+      color: rgba(36, 52, 58, 0.62);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.55rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+    #action-ribbon input, #action-ribbon select {
+      box-shadow: inset 0 0 0 1px rgba(36, 52, 58, 0.12);
+    }
+    #action-ribbon input::placeholder { color: rgba(36, 52, 58, 0.64); }
+    #action-ribbon { align-content: center; overflow: visible; }
+    .action-group {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem;
+      padding: 0.25rem 0.4rem; border-radius: 16px;
+      background-color: rgba(36, 52, 58, 0.045); min-width: 0;
+    }
+    .action-group-label {
+      color: rgba(36, 52, 58, 0.58); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.52rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    #sort-insert-input, #bst-val-input, #ds-val-input { width: 5.5rem !important; }
+    #ds-pri-input { width: 5.8rem !important; }
+    #ds-idx-input { width: 4.8rem !important; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 0; margin: 0; }
+    .header-utilities > button { flex: 0 0 auto; }
+    .header-utilities .utility-icon { width: 2.25rem; height: 2.25rem; padding: 0; }
+    .playback-dock { min-width: 0; }
+    .playback-progress { min-width: 10rem; }
+    /* Labels, legends, states, and result chips are information—not controls. */
+    span.border, span.border-2, span.border-\[1\.5px\] {
+      border-width: 0 !important;
+      box-shadow: none !important;
+    }
+    #canvas-legend > *, #complexity-grid > *, #inspector-traversal-list > *,
+    #bst-stage-output > *, #activity-feed > * {
+      border: 0 !important;
+      box-shadow: none !important;
+      cursor: default !important;
+    }
+    #canvas-legend > * {
+      background-color: transparent !important;
+      border-radius: 0 !important;
+      padding-left: 0.35rem !important;
+      padding-right: 0.35rem !important;
+    }
+    #canvas-legend > * + * {
+      border-left: 1px solid rgba(36, 52, 58, 0.22) !important;
+    }
+    #complexity-grid > * {
+      border-radius: 10px !important;
+    }
+    #action-ribbon span:not(.action-icon), #inspector-drawer span:not(.action-icon) {
+      box-shadow: none !important;
+    }
+    #action-ribbon button:not(.doodle-btn), #inspector-drawer button:not(.doodle-btn) {
+      cursor: pointer;
+    }
+    #code-tab-pseudo, #code-tab-c {
+      border: 1.5px solid transparent;
+    }
+    #code-tab-pseudo:hover, #code-tab-c:hover { border-color: var(--ink); }
+    .ds-select-card::after {
+      content: "Open visualizer  →";
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: rgba(36, 52, 58, 0.7);
+    }
+    @media (max-width: 639px) {
+      #action-ribbon::before { content: "DO"; padding-right: 0.4rem; }
+      .action-group { width: 100%; }
+      .playback-progress { min-width: 100%; order: 3; }
     }
 
     /* Circular-Thumb Doodle Range Slider */
@@ -241,18 +357,19 @@
        CODE TRACE (PSEUDO & C CODE, FLAT PALETTE SYNTAX HIGHLIGHT)
        ========================================================================= */
     .code-panel {
-      background-color: rgba(246, 245, 236, 0.94);
-      border: 2px solid var(--ink);
+      background-color: rgba(36, 52, 58, 0.045);
+      border: 0;
       border-radius: 16px;
-      box-shadow: 2px 2px 0px rgba(36, 52, 58, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(36, 52, 58, 0.08);
     }
     .code-line {
       display: flex;
       align-items: flex-start;
-      gap: 6px;
-      padding: 2.5px 6px;
+      gap: 8px;
+      padding: 4px 8px;
       border-left: 3px solid transparent;
       border-radius: 8px;
+      line-height: 1.6;
       transition: background-color 140ms ease, border-color 140ms ease;
     }
     .code-line.active {
@@ -276,10 +393,13 @@
       from { transform: scale(1); }
       to { transform: scale(1.38); }
     }
-    .c-kw  { color: #2A6E94; font-weight: 700; }
-    .c-cm  { color: #4F724D; font-style: italic; }
-    .c-num { color: #B45A3F; font-weight: 600; }
-    .c-str { color: #B45A3F; }
+    .c-kw, .p-kw { color: #2A6E94; font-weight: 700; }
+    .c-cm, .p-cm { color: #668064; font-style: italic; }
+    .c-num, .p-num { color: #B45A3F; font-weight: 650; }
+    .c-str, .p-str { color: #667F54; }
+    .c-fn, .p-fn { color: #8D5D4D; font-weight: 700; }
+    .c-op, .p-op { color: #4D7D87; font-weight: 700; }
+    .code-line > span:last-child { tab-size: 2; }
 
     /* =========================================================================
        DATA STRUCTURES ANIMATIONS & CARDS
@@ -465,17 +585,17 @@
       </nav>
 
       <!-- Right Controls: Sound, Shortcuts, Inspector -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
+      <div class="header-utilities flex items-center gap-1.5 sm:gap-2">
         <button id="sound-btn" onclick="toggleSound()"
-          class="doodle-btn w-9 h-9 bg-floral flex items-center justify-center text-ink"
+          class="utility-icon doodle-btn w-9 h-9 bg-floral flex items-center justify-center text-ink"
           title="Toggle sound effects (Muted by default)">
           <svg id="sound-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M11 5L6 9H3v6h3l5 4V5z"/>
             <path d="M22 9l-6 6M16 9l6 6"/>
           </svg>
         </button>
-        <button onclick="openShortcutsModal(true)"
-          class="doodle-btn w-9 h-9 bg-floral flex items-center justify-center font-display text-base font-bold text-ink"
+        <button onclick="openShortcutsModal(true)" aria-label="Open keyboard shortcuts"
+          class="utility-icon doodle-btn w-9 h-9 bg-floral flex items-center justify-center font-display text-base font-bold text-ink"
           title="Keyboard shortcuts (?)">?</button>
         <button id="inspector-toggle-btn" onclick="toggleInspector()"
           class="doodle-btn px-3 h-9 bg-mutedteal/70 text-ink text-xs font-bold flex items-center gap-1.5"
@@ -584,7 +704,7 @@
 
       <!-- ZONE 4: COLLAPSIBLE RIGHT GLASS INSPECTOR DRAWER -->
       <aside id="inspector-drawer"
-        class="doodle-glass fixed xl:static inset-y-2.5 right-2.5 z-50 w-[340px] sm:w-[420px] xl:w-[500px] 2xl:w-[540px] shrink-0 p-3.5 flex flex-col gap-2.5 overflow-y-auto doodle-scroll">
+        class="doodle-glass fixed xl:static inset-y-2.5 right-2.5 z-50 w-[350px] sm:w-[460px] xl:w-[590px] 2xl:w-[640px] shrink-0 p-3.5 flex flex-col gap-2.5 overflow-y-auto doodle-scroll">
         <div class="flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2">
             <h2 class="text-base font-display font-bold text-ink">Inspector</h2>
@@ -617,14 +737,14 @@
             </button>
           </div>
 
-          <div id="inspector-pseudo-wrap" class="code-panel p-2 max-h-[320px] overflow-auto doodle-scroll">
-            <div class="text-[9.5px] font-display font-bold uppercase text-ink/55 px-1.5 pb-1">Pseudocode</div>
-            <div id="inspector-pseudo" class="space-y-0.5 text-[11px] leading-snug text-ink"></div>
+          <div id="inspector-pseudo-wrap" class="code-panel p-2.5 max-h-[390px] overflow-auto doodle-scroll">
+            <div class="text-[10.5px] font-display font-bold uppercase text-ink/55 px-1.5 pb-1.5">Pseudocode</div>
+            <div id="inspector-pseudo" class="space-y-0.5 font-code text-[13px] leading-relaxed text-ink"></div>
           </div>
 
-          <div id="inspector-c-wrap" class="hidden code-panel p-2 max-h-[320px] overflow-auto doodle-scroll">
-            <div class="text-[9.5px] font-display font-bold uppercase text-ink/55 px-1.5 pb-1">C Implementation</div>
-            <div id="inspector-c" class="space-y-0.5 font-code text-[10.5px] leading-snug text-ink whitespace-pre"></div>
+          <div id="inspector-c-wrap" class="hidden code-panel p-2.5 max-h-[390px] overflow-auto doodle-scroll">
+            <div class="text-[10.5px] font-display font-bold uppercase text-ink/55 px-1.5 pb-1.5">C Implementation</div>
+            <div id="inspector-c" class="space-y-0.5 font-code text-[13px] leading-relaxed text-ink whitespace-pre"></div>
           </div>
         </div>
 
@@ -654,7 +774,7 @@
 
     <!-- ZONE 5: CENTERED FLOATING BOTTOM PLAYBACK DOCK -->
     <div class="flex justify-center shrink-0">
-      <div class="doodle-capsule px-3 sm:px-4 py-2 flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full max-w-[920px]">
+      <div class="playback-dock doodle-capsule px-3 sm:px-4 py-2 flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full max-w-[1080px]">
         <div class="flex items-center gap-1.5">
           <button id="btn-step-back" onclick="handleStepBack()" class="doodle-btn w-9 h-9 bg-floral flex items-center justify-center text-ink" title="Step Back (Left Arrow)">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -681,7 +801,7 @@
           </button>
         </div>
 
-        <div class="flex-1 min-w-[160px] flex items-center gap-2 px-1">
+        <div class="playback-progress flex-1 min-w-[160px] flex items-center gap-2 px-1">
           <div id="scrubber-track" class="scrubber-track flex-1" title="Drag to scrub steps">
             <div id="scrubber-fill" class="scrubber-fill" style="width: 0%;"></div>
             <div id="scrubber-thumb" class="scrubber-thumb" style="left: 0%;"></div>
@@ -893,9 +1013,95 @@
       const commentPart = commentIdx >= 0 ? `<span class="c-cm">${raw.slice(commentIdx)}</span>` : '';
       const highlighted = codePart
         .replace(/(&quot;.*?&quot;|".*?")/g, '<span class="c-str">$1</span>')
-        .replace(/\b(int|void|struct|typedef|if|else|while|do|for|return|sizeof|NULL|malloc|free|break|continue|bool|true|false)\b/g, '<span class="c-kw">$1</span>')
+        .replace(/\b([A-Za-z_]\w*)(?=\s*\()/g, '<span class="c-fn">$1</span>')
+        .replace(/\b(int|char|float|double|long|short|unsigned|const|static|void|struct|typedef|if|else|while|do|for|return|sizeof|NULL|break|continue|bool|true|false)\b/g, '<span class="c-kw">$1</span>')
         .replace(/\b(\d+)\b/g, '<span class="c-num">$1</span>');
       return highlighted + commentPart;
+    }
+
+    function highlightPseudoLine(line) {
+      const raw = escapeHtml(line);
+      const commentIdx = raw.indexOf('//');
+      const codePart = commentIdx >= 0 ? raw.slice(0, commentIdx) : raw;
+      const commentPart = commentIdx >= 0 ? `<span class="p-cm">${raw.slice(commentIdx)}</span>` : '';
+      const highlighted = codePart
+        .replace(/(&quot;.*?&quot;|".*?")/g, '<span class="p-str">$1</span>')
+        .replace(/\b([A-Za-z_]\w*)(?=\s*\()/g, '<span class="p-fn">$1</span>')
+        .replace(/\b(if|else|for|while|repeat|until|return|break|continue|swap|visit|recurse|LEFT|RIGHT|MATCH|NULL|true|false|to|in)\b/gi, '<span class="p-kw">$1</span>')
+        .replace(/\b(\d+)\b/g, '<span class="p-num">$1</span>');
+      return highlighted + commentPart;
+    }
+
+    function enhanceActionControls(root = document) {
+      const fieldHelp = {
+        'sort-insert-input': ['Value', 'Value to add to the sorting array'],
+        'bst-val-input': ['Value', 'Tree node value for Insert, Search, or Delete'],
+        'ds-val-input': ['Value', 'Value used by the selected operation'],
+        'ds-pri-input': ['Priority', 'Priority assigned to the new value'],
+        'ds-idx-input': ['Index', 'Target zero-based list index'],
+      };
+      Object.entries(fieldHelp).forEach(([id, help]) => {
+        const field = root.querySelector ? root.querySelector(`#${id}`) : null;
+        if (!field) return;
+        field.placeholder = help[0];
+        field.title = help[1];
+        field.setAttribute('aria-label', help[1]);
+      });
+
+      const buttons = root.querySelectorAll ? root.querySelectorAll('button.doodle-btn:not([data-enhanced])') : [];
+      buttons.forEach(button => {
+        const label = button.textContent.replace(/\s+/g, ' ').trim();
+        const action = (button.getAttribute('onclick') || '').toLowerCase();
+        if (!label || button.querySelector('svg')) {
+          button.dataset.enhanced = 'icon-only';
+          return;
+        }
+
+        if (action.includes('selectsortalgo')) {
+          button.dataset.enhanced = 'selector';
+          button.title = `Select ${label} Sort`;
+          button.setAttribute('aria-label', `Select ${label} Sort`);
+          return;
+        }
+
+        let icon = '';
+        let intent = 'action';
+        if (/insert|push|enqueue/.test(action)) { icon = '+'; intent = 'create'; }
+        else if (/search|peek/.test(action)) { icon = '⌕'; intent = 'inspect'; }
+        else if (/delete|clear|pop|deq|extract/.test(action)) { icon = '×'; intent = 'danger'; }
+        else if (/random|shuffle|preset/.test(action)) { icon = '⚄'; }
+        else if (/reverse|reset/.test(action)) { icon = '↻'; }
+        else if (/travers/.test(action)) { icon = '↝'; intent = 'inspect'; }
+        else if (/copy/.test(action)) { icon = '⧉'; intent = 'inspect'; }
+        else if (/showdsgrid/.test(action)) { icon = '←'; }
+        else if (/togglemode/.test(action)) { icon = '⇄'; }
+
+        if (!icon) {
+          button.dataset.enhanced = 'plain';
+          if (!button.getAttribute('title')) button.title = label;
+          if (!button.getAttribute('aria-label')) button.setAttribute('aria-label', label);
+          return;
+        }
+
+        const iconEl = document.createElement('span');
+        iconEl.className = 'action-icon';
+        iconEl.setAttribute('aria-hidden', 'true');
+        iconEl.textContent = icon;
+        button.prepend(iconEl);
+        button.dataset.enhanced = 'true';
+        button.dataset.intent = intent;
+        if (!button.getAttribute('title')) button.title = `${label} action`;
+        if (!button.getAttribute('aria-label')) button.setAttribute('aria-label', label);
+      });
+    }
+
+    function observeGeneratedControls() {
+      enhanceActionControls(document);
+      ['action-ribbon', 'ds-cards-grid'].forEach(id => {
+        const target = document.getElementById(id);
+        if (!target) return;
+        new MutationObserver(() => enhanceActionControls(target)).observe(target, { childList: true, subtree: true });
+      });
     }
 
     function setCodeView(mode) {
@@ -931,8 +1137,8 @@
           const isAct = ln === activeLine;
           return `<div class="code-line ${isAct ? 'active' : ''}" data-ln="${ln}">
             <span class="code-dot"></span>
-            <span class="text-[9.5px] text-ink/45 w-4 text-right shrink-0 select-none">${ln}</span>
-            <span class="flex-1 whitespace-pre-wrap">${escapeHtml(line)}</span>
+            <span class="font-code text-[10.5px] text-ink/45 w-5 text-right shrink-0 select-none">${ln}</span>
+            <span class="flex-1 whitespace-pre-wrap">${highlightPseudoLine(line)}</span>
           </div>`;
         }).join('');
         if (activeLine > 0 && pWrap && !pWrap.classList.contains('hidden')) {
@@ -947,7 +1153,7 @@
           const isAct = ln === activeCLine;
           return `<div class="code-line ${isAct ? 'active' : ''}" data-cln="${ln}">
             <span class="code-dot"></span>
-            <span class="text-[9.5px] text-ink/45 w-4 text-right shrink-0 select-none">${ln}</span>
+            <span class="font-code text-[10.5px] text-ink/45 w-5 text-right shrink-0 select-none">${ln}</span>
             <span class="flex-1">${highlightCLine(line)}</span>
           </div>`;
         }).join('');
@@ -1238,25 +1444,27 @@
       const r = document.getElementById('action-ribbon');
       if (!r) return;
       r.innerHTML = `
-        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <div class="action-group algorithm-group overflow-x-auto no-scrollbar" aria-label="Sorting algorithms">
+          <span class="action-group-label">Method</span>
           ${Object.entries(SORT_META).map(([id, m]) => `
             <button onclick="selectSortAlgo('${id}')" class="doodle-btn px-2.5 py-1 text-[11px] sm:text-xs font-bold whitespace-nowrap ${sortAlgo===id?'bg-skyref':'bg-floral'}">${m.name.replace(' Sort','')}</button>
           `).join('')}
         </div>
-        <div class="h-5 w-[1.5px] bg-ink/20 hidden sm:block"></div>
-        <div class="flex items-center gap-1.5">
+        <div class="action-group" aria-label="Array size">
           <span class="text-[11px] font-bold text-ink/70">Size</span>
           <input id="sort-size-slider" type="range" min="5" max="20" step="1" value="${sortSize}" oninput="sortChangeSize(this.value)" class="doodle-slider w-16 sm:w-20" />
           <span id="sort-size-badge" class="px-2 py-0.5 rounded-full bg-floral border-2 border-ink font-display text-[11px] font-bold min-w-[26px] text-center">${sortSize}</span>
         </div>
-        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <div class="action-group overflow-x-auto no-scrollbar" aria-label="Dataset presets">
+          <span class="action-group-label">Dataset</span>
           <button onclick="loadSortPreset('random')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Shuffle</button>
           <button onclick="loadSortPreset('nearly')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Almost Sorted</button>
           <button onclick="loadSortPreset('reversed')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Reversed</button>
         </div>
-        <div class="flex items-center gap-1 ml-auto">
+        <div class="action-group ml-auto" aria-label="Insert a value">
+          <span class="action-group-label">Add</span>
           <input id="sort-insert-input" type="number" min="5" max="99" placeholder="Val" class="w-14 bg-floral border-2 border-ink rounded-full px-2 py-1 text-xs font-bold text-ink placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-skyref" />
-          <button onclick="sortInsertValue()" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-mutedteal whitespace-nowrap">+ Insert Value</button>
+          <button onclick="sortInsertValue()" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-mutedteal whitespace-nowrap">Insert Value</button>
         </div>
       `;
     }
@@ -1658,19 +1866,21 @@
       const r = document.getElementById('action-ribbon');
       if (!r) return;
       r.innerHTML = `
-        <div class="flex items-center gap-1.5">
+        <div class="action-group" aria-label="Binary search tree operations">
+          <span class="action-group-label">Node</span>
           <input id="bst-val-input" type="number" min="0" max="999" placeholder="Val" class="w-16 bg-floral border-2 border-ink rounded-full px-2.5 py-1 text-xs font-bold text-ink placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-skyref" />
           <button onclick="bstInsertFromInput()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-mutedteal">Insert</button>
           <button onclick="bstSearchFromInput()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-skyref">Search</button>
           <button onclick="bstDeleteFromInput()" class="doodle-btn px-2.5 py-1 text-xs font-bold bg-coral">Delete</button>
         </div>
-        <div class="h-5 w-[1.5px] bg-ink/20 hidden sm:block"></div>
-        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <div class="action-group overflow-x-auto no-scrollbar" aria-label="Tree traversals">
+          <span class="action-group-label">Traverse</span>
           <button onclick="bstAnimateTraversal('inorder')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">In-Order</button>
           <button onclick="bstAnimateTraversal('preorder')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Pre-Order</button>
           <button onclick="bstAnimateTraversal('postorder')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Post-Order</button>
         </div>
-        <div class="flex items-center gap-1 ml-auto overflow-x-auto no-scrollbar">
+        <div class="action-group ml-auto overflow-x-auto no-scrollbar" aria-label="Tree presets">
+          <span class="action-group-label">Tree</span>
           <button onclick="loadBstPreset('balanced')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Balanced</button>
           <button onclick="loadBstPreset('random')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral whitespace-nowrap">Random</button>
           <button onclick="bstClear()" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/45 whitespace-nowrap">Clear</button>
@@ -2281,12 +2491,12 @@
         const isDbl = id === 'dll' || id === 'cdll', isCirc = id === 'csll' || id === 'cdll';
         r.innerHTML = `${back} ${inp}
           <input id="ds-idx-input" type="number" min="0" max="8" placeholder="Idx" class="w-12 bg-floral border-2 border-ink rounded-full px-2 py-1 text-xs font-bold text-ink placeholder:text-ink/45 focus:outline-none focus:ring-2 focus:ring-skyref" />
-          <button onclick="dsLLInsert('head')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-mutedteal">+ Head</button>
-          <button onclick="dsLLInsert('tail')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-mutedteal">+ Tail</button>
-          <button onclick="dsLLInsert('idx')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">+ @Idx</button>
-          <button onclick="dsLLDelete('head')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/70">- Head</button>
-          <button onclick="dsLLDelete('tail')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/70">- Tail</button>
-          <button onclick="dsLLDelete('val')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral">- Val</button>
+          <button onclick="dsLLInsert('head')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-mutedteal">Insert Head</button>
+          <button onclick="dsLLInsert('tail')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-mutedteal">Insert Tail</button>
+          <button onclick="dsLLInsert('idx')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">Insert at Index</button>
+          <button onclick="dsLLDelete('head')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/70">Delete Head</button>
+          <button onclick="dsLLDelete('tail')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral/70">Delete Tail</button>
+          <button onclick="dsLLDelete('val')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-coral">Delete Value</button>
           <button onclick="dsLLSearch()" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-skyref">Search</button>
           <button onclick="dsLLTraverse('fwd')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">${isCirc?'Cycle':'Fwd'}</button>
           ${isDbl ? `<button onclick="dsLLTraverse('bwd')" class="doodle-btn px-2.5 py-1 text-[11px] font-bold bg-floral">Bwd</button>` : ''}
@@ -2794,6 +3004,7 @@
     window.addEventListener('resize', () => { if (window.innerWidth >= 1280) { inspectorOpen = true; applyInspectorLayout(); } });
 
     window.addEventListener('DOMContentLoaded', () => {
+      observeGeneratedControls();
       applyInspectorLayout();
       setCodeView('pseudo');
       ro.observe(document.getElementById('hero-canvas'));
