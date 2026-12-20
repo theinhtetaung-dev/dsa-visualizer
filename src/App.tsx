@@ -8,12 +8,18 @@ import SinglyLinkedList from './components/SinglyLinkedList';
 import DoublyLinkedList from './components/DoublyLinkedList';
 import CircularSinglyLinkedList from './components/CircularSinglyLinkedList';
 import CircularDoublyLinkedList from './components/CircularDoublyLinkedList';
+import SortingVisualizer from './components/SortingVisualizer';
+import BinarySearchTree from './components/BinarySearchTree';
 
 function App() {
   const [selectedDS, setSelectedDS] = useState<string | null>(null);
 
   const renderComponent = () => {
     switch (selectedDS) {
+      case 'sorting':
+        return <SortingVisualizer onBack={() => setSelectedDS(null)} />;
+      case 'bst':
+        return <BinarySearchTree onBack={() => setSelectedDS(null)} />;
       case 'stack':
         return <Stack onBack={() => setSelectedDS(null)} />;
       case 'queue':

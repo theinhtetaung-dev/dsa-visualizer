@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import './CircularSinglyLinkedList.css';
+import { parseInteger } from '../utils/numbers';
 
 interface CircularSinglyLinkedListProps {
   onBack: () => void;
@@ -21,6 +22,7 @@ export default function CircularSinglyLinkedList({ onBack }: CircularSinglyLinke
   const [value, setValue] = useState('');
   const [activeAction, setActiveAction] = useState<string | null>(null);
   const [animatingNodes, setAnimatingNodes] = useState<number[]>([]);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const updateLinks = (nodes: Node[]) =>
     nodes.map((n, i) => ({
@@ -45,14 +47,15 @@ export default function CircularSinglyLinkedList({ onBack }: CircularSinglyLinke
   };
 
   const deleteNodeAt = (index: number) => {
+    if (isDeleting || !list[index]) return;
     const nodeId = list[index].id;
     setAnimatingNodes([nodeId]);
+    setIsDeleting(true);
 
     setTimeout(() => {
-      const updated = [...list];
-      updated.splice(index, 1);
-      setList(updateLinks(updated));
+      setList(current => updateLinks(current.filter(node => node.id !== nodeId)));
       setAnimatingNodes([]);
+      setIsDeleting(false);
     }, 400);
   };
 
@@ -72,8 +75,8 @@ export default function CircularSinglyLinkedList({ onBack }: CircularSinglyLinke
 
   const executeAction = () => {
     if (!activeAction || value.trim() === '') return;
-    const v = parseInt(value);
-    if (isNaN(v)) return;
+    const v = parseInteger(value);
+    if (v === null) return;
 
     switch (activeAction) {
       case 'Insert Begin':
@@ -105,6 +108,7 @@ export default function CircularSinglyLinkedList({ onBack }: CircularSinglyLinke
             className={`btn ${btn.includes('Insert') ? 'insert' : 'danger'} ${activeAction === btn ? 'active' : ''
               }`}
             onClick={() => handleActionClick(btn)}
+            disabled={isDeleting}
           >
             {btn}
           </button>
@@ -114,10 +118,14 @@ export default function CircularSinglyLinkedList({ onBack }: CircularSinglyLinke
       {activeAction && ['Insert Begin', 'Insert End', 'Delete by Value'].includes(activeAction) && (
         <div className="input-container">
           <input
+            type="text"
+            inputMode="numeric"
             className="input-field"
             value={value}
             onChange={e => setValue(e.target.value)}
             placeholder="Value"
+            autoFocus
+            onKeyDown={e => e.key === 'Enter' && executeAction()}
           />
           <button className="btn execute-btn" onClick={executeAction}>Execute</button>
         </div>

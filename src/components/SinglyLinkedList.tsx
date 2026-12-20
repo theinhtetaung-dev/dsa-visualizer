@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import './SinglyLinkedList.css';
+import { parseInteger } from '../utils/numbers';
 
 interface SinglyLinkedListProps {
   onBack: () => void;
@@ -21,13 +22,6 @@ function SinglyLinkedList({ onBack }: SinglyLinkedListProps) {
   const [value, setValue] = useState('');
   const [target, setTarget] = useState('');
   const [activeAction, setActiveAction] = useState<string | null>(null);
-
-  const createNode = (data: number) => ({
-    id: NODE_ID++,
-    data,
-    address: ADDRESS,
-    next: null,
-  });
 
   const updateLinks = (nodes: Node[]) =>
     nodes.map((n, i) => ({ ...n, next: i < nodes.length - 1 ? nodes[i + 1].address : null }));
@@ -61,26 +55,26 @@ function SinglyLinkedList({ onBack }: SinglyLinkedListProps) {
 
   const executeAction = () => {
     if (!activeAction) return;
-    const v = parseInt(value);
-    const t = parseInt(target);
+    const v = parseInteger(value);
+    const t = parseInteger(target);
 
     switch (activeAction) {
       case 'Insert Begin':
-        if (isNaN(v)) return;
+        if (v === null) return;
         ADDRESS += 1000;
         insertNodeAt({ id: NODE_ID++, data: v, address: ADDRESS, next: null }, 0);
         setValue('');
         break;
 
       case 'Insert End':
-        if (isNaN(v)) return;
+        if (v === null) return;
         ADDRESS += 1000;
         insertNodeAt({ id: NODE_ID++, data: v, address: ADDRESS, next: null }, list.length);
         setValue('');
         break;
 
-      case 'Insert Before':
-        if (isNaN(v) || isNaN(t)) return;
+      case 'Insert Before': {
+        if (v === null || t === null) return;
         const iBefore = list.findIndex(n => n.data === t);
         if (iBefore === -1) return;
         ADDRESS += 1000;
@@ -88,9 +82,10 @@ function SinglyLinkedList({ onBack }: SinglyLinkedListProps) {
         setValue('');
         setTarget('');
         break;
+      }
 
-      case 'Insert After':
-        if (isNaN(v) || isNaN(t)) return;
+      case 'Insert After': {
+        if (v === null || t === null) return;
         const iAfter = list.findIndex(n => n.data === t);
         if (iAfter === -1) return;
         ADDRESS += 1000;
@@ -98,14 +93,16 @@ function SinglyLinkedList({ onBack }: SinglyLinkedListProps) {
         setValue('');
         setTarget('');
         break;
+      }
 
-      case 'Delete by Value':
-        if (isNaN(v)) return;
+      case 'Delete by Value': {
+        if (v === null) return;
         const iDel = list.findIndex(n => n.data === v);
         if (iDel === -1) return;
         deleteNode(iDel);
         setValue('');
         break;
+      }
     }
 
     setActiveAction(null);
@@ -134,18 +131,23 @@ function SinglyLinkedList({ onBack }: SinglyLinkedListProps) {
         <div className="input-container centered">
           <input
             type="text"
+            inputMode="numeric"
             placeholder="Value"
             className="input-field"
             value={value}
             onChange={e => setValue(e.target.value)}
+            autoFocus
+            onKeyDown={e => e.key === 'Enter' && executeAction()}
           />
           {['Insert Before','Insert After'].includes(activeAction) && (
             <input
               type="text"
+              inputMode="numeric"
               placeholder="Target"
               className="input-field"
               value={target}
               onChange={e => setTarget(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && executeAction()}
             />
           )}
           <button className="btn execute-btn" onClick={executeAction}>Execute</button>

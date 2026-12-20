@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import './CircularQueue.css';
+import { parseInteger } from '../utils/numbers';
 
 interface CircularQueueProps {
   onBack: () => void;
@@ -17,8 +18,8 @@ function CircularQueue({ onBack }: CircularQueueProps) {
   const [showInput, setShowInput] = useState(false);
 
   const initializeQueue = () => {
-    const s = parseInt(sizeInput);
-    if (isNaN(s) || s < 1 || s > 10) {
+    const s = parseInteger(sizeInput);
+    if (s === null || s < 1 || s > 10) {
       showMessage('Queue size must be between 1 and 10', 'error');
       return;
     }
@@ -42,9 +43,9 @@ function CircularQueue({ onBack }: CircularQueueProps) {
       return;
     }
 
-    const value = parseInt(inputValue);
-    if (isNaN(value)) {
-      showMessage('Please enter a valid number', 'error');
+    const value = parseInteger(inputValue);
+    if (value === null) {
+      showMessage('Please enter a valid whole number', 'error');
       return;
     }
 
@@ -94,7 +95,8 @@ function CircularQueue({ onBack }: CircularQueueProps) {
     showMessage(`Dequeued ${dequeuedValue} from the circular queue`, 'success');
   };
 
-  const showMessage = (msg: string, type: 'success' | 'error' | 'info') => {
+  const showMessage = (msg: string, _type: 'success' | 'error' | 'info') => {
+    void _type;
     setMessage(msg); // ❌ removed auto-clear
   };
 
@@ -119,9 +121,13 @@ function CircularQueue({ onBack }: CircularQueueProps) {
           <h2 className="size-title">Set Queue Size (1–10)</h2>
           <input
             type="text"
+            inputMode="numeric"
             value={sizeInput}
             onChange={(e) => setSizeInput(e.target.value)}
             className="input-field"
+            placeholder="1 to 10"
+            autoFocus
+            onKeyDown={(e) => e.key === 'Enter' && initializeQueue()}
           />
           <button onClick={initializeQueue} className="btn btn-primary">
             Initialize
@@ -148,10 +154,13 @@ function CircularQueue({ onBack }: CircularQueueProps) {
         {showInput && (
           <input
             type="text"
+            inputMode="numeric"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             className="input-field"
             placeholder="Enter a number"
+            autoFocus
+            onKeyDown={(e) => e.key === 'Enter' && handleEnqueue()}
           />
         )}
         <button onClick={handleEnqueue} className="btn btn-primary">

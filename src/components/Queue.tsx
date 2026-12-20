@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import './Queue.css';
+import { parseInteger } from '../utils/numbers';
 
 interface QueueProps {
   onBack: () => void;
@@ -13,12 +14,14 @@ function Queue({ onBack }: QueueProps) {
   const [showInput, setShowInput] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [activeType, setActiveType] = useState<'enqueue' | 'dequeue' | null>(null);
-  const [dequeueElement, setDequeueElement] = useState<number | null>(null);
+  const [isAnimating, setIsAnimating] = useState(false);
 
   const showMessage = (msg: string) => setMessage(msg);
 
   // ENQUEUE
   const handleEnqueue = () => {
+    if (isAnimating) return;
+
     if (!showInput) {
       setShowInput(true);
       return;
@@ -29,9 +32,9 @@ function Queue({ onBack }: QueueProps) {
       return;
     }
 
-    const value = parseInt(inputValue);
-    if (isNaN(value)) {
-      showMessage('Please enter a valid number');
+    const value = parseInteger(inputValue);
+    if (value === null) {
+      showMessage('Please enter a valid whole number');
       return;
     }
 
@@ -53,6 +56,8 @@ function Queue({ onBack }: QueueProps) {
   const handleDequeue = () => {
     setShowInput(false);
 
+    if (isAnimating) return;
+
     if (queue.length === 0) {
       showMessage('Queue is empty! Cannot dequeue.');
       return;
@@ -61,13 +66,13 @@ function Queue({ onBack }: QueueProps) {
     const removed = queue[0];
     setActiveIndex(0);
     setActiveType('dequeue');
-    setDequeueElement(removed);
+    setIsAnimating(true);
 
     setTimeout(() => {
-      setQueue(queue.slice(1));
+      setQueue((current) => current.slice(1));
       setActiveIndex(null);
       setActiveType(null);
-      setDequeueElement(null);
+      setIsAnimating(false);
       showMessage(`Dequeued: [ ${removed} ]`);
     }, 800);
   };
@@ -88,16 +93,17 @@ function Queue({ onBack }: QueueProps) {
         {showInput && (
           <input
             type="text"
+            inputMode="numeric"
             className="input-field"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             placeholder="Enter a number"
             autoFocus
-            onKeyPress={(e) => e.key === 'Enter' && handleEnqueue()}
+            onKeyDown={(e) => e.key === 'Enter' && handleEnqueue()}
           />
         )}
-        <button onClick={handleEnqueue} className="btn btn-primary">Enqueue</button>
-        <button onClick={handleDequeue} className="btn btn-secondary">Dequeue</button>
+        <button onClick={handleEnqueue} className="btn btn-primary" disabled={isAnimating}>Enqueue</button>
+        <button onClick={handleDequeue} className="btn btn-secondary" disabled={isAnimating}>Dequeue</button>
       </div>
 
       {message && (
@@ -108,7 +114,7 @@ function Queue({ onBack }: QueueProps) {
 
       <div className="visualization">
         <div className="queue-container">
-          {queue.length === 0 && dequeueElement === null ? (
+          {queue.length === 0 ? (
             <div className="empty-state">Queue is Empty</div>
           ) : (
             <>
@@ -124,19 +130,13 @@ function Queue({ onBack }: QueueProps) {
                       key={index}
                       className={`queue-box
                         ${isActive && activeType === 'enqueue' ? 'enqueue-anim' : ''}
+                        ${isActive && activeType === 'dequeue' ? 'dequeue-anim' : ''}
                       `}
                     >
                       {value}
                     </div>
                   );
                 })}
-
-                {/* Dequeue element animation */}
-                {dequeueElement !== null && (
-                  <div className="queue-box dequeue-anim">
-                    {dequeueElement}
-                  </div>
-                )}
               </div>
             </>
           )}

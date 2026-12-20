@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 import './CircularDoublyLinkedList.css';
+import { parseInteger } from '../utils/numbers';
 
 interface CircularDoublyLinkedListProps {
   onBack: () => void;
@@ -22,6 +23,7 @@ export default function CircularDoublyLinkedList({ onBack }: CircularDoublyLinke
   const [value, setValue] = useState('');
   const [activeAction, setActiveAction] = useState<string | null>(null);
   const [animatingNodes, setAnimatingNodes] = useState<number[]>([]);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const updateLinks = (nodes: Node[]) =>
     nodes.map((n, i) => ({
@@ -48,14 +50,15 @@ export default function CircularDoublyLinkedList({ onBack }: CircularDoublyLinke
   };
 
   const deleteNodeAt = (index: number) => {
+    if (isDeleting || !list[index]) return;
     const nodeId = list[index].id;
     setAnimatingNodes([nodeId]);
+    setIsDeleting(true);
 
     setTimeout(() => {
-      const updated = [...list];
-      updated.splice(index, 1);
-      setList(updateLinks(updated));
+      setList(current => updateLinks(current.filter(node => node.id !== nodeId)));
       setAnimatingNodes([]);
+      setIsDeleting(false);
     }, 400);
   };
 
@@ -74,8 +77,8 @@ export default function CircularDoublyLinkedList({ onBack }: CircularDoublyLinke
 
   const executeAction = () => {
     if (!activeAction || value.trim() === '') return;
-    const v = parseInt(value);
-    if (isNaN(v)) return;
+    const v = parseInteger(value);
+    if (v === null) return;
 
     switch (activeAction) {
       case 'Insert Begin':
@@ -108,6 +111,7 @@ export default function CircularDoublyLinkedList({ onBack }: CircularDoublyLinke
               activeAction === btn ? 'active' : ''
             }`}
             onClick={() => handleActionClick(btn)}
+            disabled={isDeleting}
           >
             {btn}
           </button>
@@ -117,10 +121,14 @@ export default function CircularDoublyLinkedList({ onBack }: CircularDoublyLinke
       {activeAction && ['Insert Begin', 'Insert End', 'Delete by Value'].includes(activeAction) && (
         <div className="input-container">
           <input
+            type="text"
+            inputMode="numeric"
             className="input-field"
             placeholder="Value"
             value={value}
             onChange={e => setValue(e.target.value)}
+            autoFocus
+            onKeyDown={e => e.key === 'Enter' && executeAction()}
           />
           <button className="btn execute-btn" onClick={executeAction}>Execute</button>
         </div>

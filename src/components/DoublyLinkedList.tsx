@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 import './DoublyLinkedList.css';
+import { parseInteger } from '../utils/numbers';
 
 interface DoublyLinkedListProps {
   onBack: () => void;
@@ -98,8 +99,8 @@ export default function DoublyLinkedList({ onBack }: DoublyLinkedListProps) {
 
   const executeAction = () => {
     if (!activeAction || value.trim() === '') return;
-    const v = parseInt(value);
-    if (isNaN(v)) return;
+    const v = parseInteger(value);
+    if (v === null) return;
 
     if (activeAction === 'Insert Begin') insertNodeAt(v, 0);
     if (activeAction === 'Insert End') insertNodeAt(v, list.length);
@@ -132,10 +133,14 @@ export default function DoublyLinkedList({ onBack }: DoublyLinkedListProps) {
       {activeAction && ['Insert Begin','Insert End','Delete by Value'].includes(activeAction) && (
         <div className="input-container">
           <input
+            type="text"
+            inputMode="numeric"
             className="input-field"
             value={value}
             onChange={e => setValue(e.target.value)}
             placeholder="Value"
+            autoFocus
+            onKeyDown={e => e.key === 'Enter' && executeAction()}
           />
           <button className="btn execute-btn" onClick={executeAction}>Execute</button>
         </div>

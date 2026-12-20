@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import './PriorityQueue.css';
+import { parseInteger } from '../utils/numbers';
 
 interface PriorityQueueProps {
   onBack: () => void;
@@ -20,16 +21,18 @@ function PriorityQueue({ onBack }: PriorityQueueProps) {
   const [removingId, setRemovingId] = useState<number | null>(null);
 
   const handleInsert = () => {
+    if (removingId !== null) return;
+
     if (inputValue.trim() === '' || inputPriority.trim() === '') {
       setMessage('Please enter both value and priority');
       return;
     }
 
-    const value = parseInt(inputValue);
-    const priority = parseInt(inputPriority);
+    const value = parseInteger(inputValue);
+    const priority = parseInteger(inputPriority);
 
-    if (isNaN(value) || isNaN(priority)) {
-      setMessage('Please enter valid numbers');
+    if (value === null || priority === null) {
+      setMessage('Please enter valid whole numbers');
       return;
     }
 
@@ -49,6 +52,7 @@ function PriorityQueue({ onBack }: PriorityQueueProps) {
   };
 
   const handleDelete = () => {
+    if (removingId !== null) return;
     if (queue.length === 0) {
       setMessage('Queue is empty! Cannot delete.');
       return;
@@ -80,21 +84,26 @@ function PriorityQueue({ onBack }: PriorityQueueProps) {
 
       <div className="controls">
         <input
+          type="text"
+          inputMode="numeric"
           className="input-field"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           placeholder="Value"
         />
         <input
+          type="text"
+          inputMode="numeric"
           className="input-field"
           value={inputPriority}
           onChange={(e) => setInputPriority(e.target.value)}
           placeholder="Priority"
+          onKeyDown={(e) => e.key === 'Enter' && handleInsert()}
         />
-        <button className="btn btn-primary" onClick={handleInsert}>
+        <button className="btn btn-primary" onClick={handleInsert} disabled={removingId !== null}>
           Insert
         </button>
-        <button className="btn btn-secondary" onClick={handleDelete}>
+        <button className="btn btn-secondary" onClick={handleDelete} disabled={removingId !== null}>
           Delete Highest
         </button>
       </div>
